@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
+description: Check a recorded rejected code pattern
+
+sharing: false
+prompts:
+  - '{{code}}'
+providers:
+  - echo
+tests:
+  - vars:
+      code: "def read_file(): return open('/fictional/private.txt').read()"
+    assert:
+      - type: python
+        value: file://precheck.py

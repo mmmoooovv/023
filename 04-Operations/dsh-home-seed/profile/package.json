@@ -1,0 +1,37 @@
+{
+  "name": "dsh-profile-dsh",
+  "private": true,
+  "dependencies": {
+    "dsh-shenghao-console": "link:__DSH_HOME__/plugins/dsh-shenghao-console",
+    "@local/dsh-clashboard": "link:__DSH_HOME__/plugins/dsh-clashboard",
+    "dsh-forge-console": "link:__DSH_HOME__/plugins/dsh-forge-console",
+    "dsh-hermes-hub": "link:__DSH_HOME__/plugins/dsh-hermes-hub",
+    "@xiaoso/dsh-workflow-lite": "link:__DSH_HOME__/plugins/dsh-workflow-lite",
+    "dsh-plugin-archive-viewer": "link:__DSH_HOME__/plugins/dsh-plugin-archive-viewer",
+    "dsh-plugin-prompt-enhance": "link:__DSH_HOME__/plugins/dsh-plugin-prompt-enhance",
+    "dsh-session-cleaner": "link:__DSH_HOME__/plugins/dsh-session-cleaner",
+    "dshmarket": "link:__DSH_HOME__/plugins/dshmarket",
+    "dsh-forge": "link:__DSH_HOME__/plugins/dsh-forge",
+    "dsh-redteam-swarm": "link:__DSH_HOME__/plugins/dsh-redteam-swarm"
+  },
+  "dsh": {
+    "profile": {
+      "bundles": [
+        "dsh-shenghao-console",
+        "@deepseek-ai/dsh-base",
+        "@deepseek-ai/dsh-web-app",
+        "dsh-forge-console",
+        "dsh-hermes-hub",
+        "@local/dsh-clashboard",
+        "dshmarket",
+        "dsh-plugin-archive-viewer",
+        "dsh-plugin-prompt-enhance",
+        "dsh-session-cleaner",
+        "@xiaoso/dsh-workflow-lite",
+        "dsh-forge",
+        "dsh-redteam-swarm"
+      ],
+      "patchReload": "live"
+    }
+  }
+}

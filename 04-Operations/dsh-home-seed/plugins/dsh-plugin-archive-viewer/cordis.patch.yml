@@ -1,0 +1,13 @@
+# dsh bundle layer: 归档对话查看器。
+#
+# Host 半在 loopback web 服务器上挂 /archive-viewer/api/*：读 workspace.json 的
+# 归档集合、session_projcache 的元数据、sessions/**.jsonl.zstd 的正文。
+# Client 半在侧栏全局面板里加一个「归档对话」入口（sidebar.panellist + main），
+# 列表在左、会话正文在右，行尾可以一键恢复（走官方 uiWorkspace.unarchiveSession）。
+- insert:
+    - id: archive-viewer
+      name: dsh-plugin-archive-viewer
+      config:
+        # 留空 = 自动解析：$DSH_HOME → 插件自身路径反推 → ~/.dsh → ~/.dsh-beta。
+        # 需要盯另一套数据目录时再填绝对路径。
+        home: ''

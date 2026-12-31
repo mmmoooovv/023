@@ -1,0 +1,268 @@
+import { Button } from '@app/components/ui/button';
+import { Input } from '@app/components/ui/input';
+import { Label } from '@app/components/ui/label';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@app/components/ui/select';
+import { Plus, Trash2 } from 'lucide-react';
+
+import type { BrowserStep, ProviderOptions } from '../../types';
+
+interface BrowserAutomationConfigurationProps {
+  selectedTarget: ProviderOptions;
+  updateCustomTarget: (field: string, value: unknown) => void;
+}
+
+const BrowserAutomationConfiguration = ({
+  selectedTarget,
+  updateCustomTarget,
+}: BrowserAutomationConfigurationProps) => {
+  const steps = selectedTarget.config.steps ?? [];
+  const updateStep = (index: number, patch: Partial<BrowserStep>) => {
+    const next = [...steps];
+    next[index] = { ...steps[index], ...patch };
+    if (patch.args) {
+      next[index].args = { ...steps[index].args, ...patch.args };
+    }
+    updateCustomTarget('steps', next);
+  };
+
+  return (
+    <div className="mt-4">
+      <h3 className="mb-4 text-lg font-semibold">Browser Automation Configuration</h3>
+      <div className="rounded-lg border border-border p-4">
+        <p className="mb-4 text-sm text-muted-foreground">
+          Configure browser automation steps to interact with web applications. Each step represents
+          an action like navigation, clicking, or typing.
+        </p>
+
+        <div className="space-y-2">
+          <Label htmlFor="headless-mode">Headless Mode</Label>
+          <Select
+            value={String(selectedTarget.config.headless ?? true)}
+            onValueChange={(value) => updateCustomTarget('headless', value === 'true')}
+          >
+            <SelectTrigger id="headless-mode">
+              <SelectValue placeholder="Select mode" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="true">Yes (Hidden Browser)</SelectItem>
+              <SelectItem value="false">No (Visible Browser)</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+
+        <div className="mt-4 space-y-2">
+          <Label htmlFor="timeout-ms">Timeout (ms)</Label>
+          <Input
+            id="timeout-ms"
+            type="number"
+            value={selectedTarget.config.timeoutMs || 30000}
+            onChange={(e) => updateCustomTarget('timeoutMs', Number(e.target.value))}
+          />
+          <p className="text-sm text-muted-foreground">
+            Maximum time to wait for browser operations (in milliseconds)
+          </p>
+        </div>
+
+        <div className="mt-4 space-y-2">
+          <Label htmlFor="response-transform">Response Transform</Label>
+          <Input
+            id="response-transform"
+            value={selectedTarget.config.transformResponse || ''}
+            onChange={(e) => updateCustomTarget('transformResponse', e.target.value)}
+            placeholder="e.g., extracted.searchResults"
+          />
+          <p className="text-sm text-muted-foreground">
+            JavaScript expression to parse the extracted data
+          </p>
+        </div>
+
+        <div className="mt-6">
+          <h4 className="mb-2 font-medium">Browser Steps</h4>
+
+          {steps.map((step, index) => (
+            <div key={index} className="mb-4 rounded-lg border border-border p-4">
+              <div className="flex items-center gap-4">
+                <div className="min-w-[200px]">
+                  <Label htmlFor={`step-${index}-action`}>Action Type</Label>
+                  <Select
+                    value={step.action || ''}
+                    onValueChange={(value) =>
+                      updateStep(index, { action: value as BrowserStep['action'] })
+                    }
+                  >
+                    <SelectTrigger id={`step-${index}-action`}>
+                      <SelectValue placeholder="Select action" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="navigate">Navigate</SelectItem>
+                      <SelectItem value="click">Click</SelectItem>
+                      <SelectItem value="type">Type</SelectItem>
+                      <SelectItem value="extract">Extract</SelectItem>
+                      <SelectItem value="wait">Wait</SelectItem>
+                      <SelectItem value="waitForNewChildren">Wait for New Children</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label={`Remove step ${index + 1}`}
+                  onClick={() =>
+                    updateCustomTarget(
+                      'steps',
+                      steps.filter((_, i) => i !== index),
+                    )
+                  }
+                  className="mt-6"
+                >
+                  <Trash2 className="size-4" />
+                </Button>
+              </div>
+
+              <div className="mt-4">
+                {step.action === 'navigate' && (
+                  <div className="space-y-2">
+                    <Label htmlFor={`step-${index}-url`}>URL</Label>
+                    <Input
+                      id={`step-${index}-url`}
+                      value={step.args?.url || ''}
+                      onChange={(e) => updateStep(index, { args: { url: e.target.value } })}
+                      placeholder="https://example.com"
+                    />
+                  </div>
+                )}
+
+                {(step.action === 'click' ||
+                  step.action === 'type' ||
+                  step.action === 'extract') && (
+                  <div className="space-y-4">
+                    <div className="space-y-2">
+                      <Label htmlFor={`step-${index}-selector`}>Selector</Label>
+                      <Input
+                        id={`step-${index}-selector`}
+                        value={step.args?.selector || ''}
+                        onChange={(e) => updateStep(index, { args: { selector: e.target.value } })}
+                        placeholder="#search-input"
+                      />
+                    </div>
+                    {step.action === 'click' && (
+                      <div className="space-y-2">
+                        <Label htmlFor={`step-${index}-optional`}>Optional</Label>
+                        <Select
+                          value={String(step.args?.optional || false)}
+                          onValueChange={(value) =>
+                            updateStep(index, { args: { optional: value === 'true' } })
+                          }
+                        >
+                          <SelectTrigger id={`step-${index}-optional`}>
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="true">Yes</SelectItem>
+                            <SelectItem value="false">No</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {step.action === 'type' && (
+                  <div className="mt-4 space-y-2">
+                    <Label htmlFor={`step-${index}-text`}>Text</Label>
+                    <Input
+                      id={`step-${index}-text`}
+                      value={step.args?.text || ''}
+                      onChange={(e) => updateStep(index, { args: { text: e.target.value } })}
+                      placeholder="{{prompt}}"
+                    />
+                  </div>
+                )}
+
+                {step.action === 'wait' && (
+                  <div className="space-y-2">
+                    <Label htmlFor={`step-${index}-wait-time`}>Wait Time (ms)</Label>
+                    <Input
+                      id={`step-${index}-wait-time`}
+                      type="number"
+                      value={step.args?.ms || 1000}
+                      onChange={(e) => updateStep(index, { args: { ms: Number(e.target.value) } })}
+                    />
+                  </div>
+                )}
+
+                {step.action === 'extract' && (
+                  <div className="mt-4 space-y-2">
+                    <Label htmlFor={`step-${index}-var-name`}>Variable Name</Label>
+                    <Input
+                      id={`step-${index}-var-name`}
+                      value={step.name || ''}
+                      onChange={(e) => updateStep(index, { name: e.target.value })}
+                      placeholder="searchResults"
+                    />
+                  </div>
+                )}
+
+                {step.action === 'waitForNewChildren' && (
+                  <div className="space-y-4">
+                    <div className="space-y-2">
+                      <Label htmlFor={`step-${index}-parent-selector`}>Parent Selector</Label>
+                      <Input
+                        id={`step-${index}-parent-selector`}
+                        value={step.args?.parentSelector || ''}
+                        onChange={(e) =>
+                          updateStep(index, { args: { parentSelector: e.target.value } })
+                        }
+                        placeholder="#results"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor={`step-${index}-delay`}>Initial Delay (ms)</Label>
+                      <Input
+                        id={`step-${index}-delay`}
+                        type="number"
+                        value={step.args?.delay || 1000}
+                        onChange={(e) =>
+                          updateStep(index, { args: { delay: Number(e.target.value) } })
+                        }
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor={`step-${index}-timeout`}>Timeout (ms)</Label>
+                      <Input
+                        id={`step-${index}-timeout`}
+                        type="number"
+                        value={step.args?.timeout || 30000}
+                        onChange={(e) =>
+                          updateStep(index, { args: { timeout: Number(e.target.value) } })
+                        }
+                      />
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          ))}
+
+          <Button
+            variant="outline"
+            onClick={() => updateCustomTarget('steps', [...steps, { action: '', args: {} }])}
+            className="mt-2"
+          >
+            <Plus className="mr-1 size-4" />
+            Add Step
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default BrowserAutomationConfiguration;

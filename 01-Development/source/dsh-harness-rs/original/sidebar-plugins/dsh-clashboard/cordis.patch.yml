@@ -1,0 +1,3 @@
+- insert:
+    - id: dsh-clashboard
+      name: '@local/dsh-clashboard'

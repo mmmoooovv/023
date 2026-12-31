@@ -1,0 +1,22 @@
+import { randomUUID } from 'crypto';
+import * as fs from 'fs';
+import * as os from 'os';
+import * as path from 'path';
+
+import { type ScanConfig, ScanConfigSchema, validateSeverity } from '../../src/types/codeScan';
+
+/** Write validated action inputs to a temporary config and return its path. */
+export function generateConfigFile(minimumSeverity: string, guidance?: string): string {
+  const validatedConfig = ScanConfigSchema.parse({
+    minimumSeverity: validateSeverity(minimumSeverity),
+    diffsOnly: false, // Action scans include full-repository context.
+    guidance: guidance === '' ? undefined : guidance,
+  } satisfies ScanConfig);
+
+  const configPath = path.join(os.tmpdir(), `code-scan-config-${randomUUID()}.yaml`);
+
+  // JSON is valid YAML and preserves guidance whitespace without block-scalar rules.
+  fs.writeFileSync(configPath, JSON.stringify(validatedConfig), 'utf8');
+
+  return configPath;
+}

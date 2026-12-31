@@ -1,0 +1,191 @@
+/**
+ * ElevenLabs Conversation History Provider
+ *
+ * Retrieves and manages past agent conversation data
+ */
+
+import logger from '../../../logger';
+import {
+  ElevenLabsProvider,
+  type ElevenLabsProviderOptions,
+  getElevenLabsBaseConfig,
+} from '../client';
+
+import type { ApiProvider, CallApiContextParams, ProviderResponse } from '../../../types';
+import type { ConversationHistoryConfig, ConversationHistoryResponse } from './types';
+
+/**
+ * Provider for retrieving ElevenLabs conversation history
+ *
+ * Usage:
+ * - Retrieve specific conversation by ID
+ * - List all conversations for an agent
+ * - Filter conversations by date range or status
+ * - Export conversation transcripts and metadata
+ */
+export class ElevenLabsHistoryProvider
+  extends ElevenLabsProvider<ConversationHistoryConfig>
+  implements ApiProvider
+{
+  constructor(
+    _modelName: string,
+    options: ElevenLabsProviderOptions<ConversationHistoryConfig> = {},
+  ) {
+    const { env, config } = options;
+    super(
+      'History',
+      {
+        ...getElevenLabsBaseConfig(config, 30_000),
+        agentId: config?.agentId,
+        label: options.label || config?.label || options.id,
+      },
+      env,
+    );
+  }
+
+  id(): string {
+    return this.config.label || 'elevenlabs:history';
+  }
+
+  toString(): string {
+    return `[ElevenLabs History Provider: ${this.config.agentId || 'all'}]`;
+  }
+
+  async callApi(prompt: string, context?: CallApiContextParams): Promise<ProviderResponse> {
+    const startTime = Date.now();
+
+    // Parse conversation ID from prompt or context
+    const conversationIdVar = context?.vars?.conversationId;
+    const conversationId =
+      typeof conversationIdVar === 'string' ? conversationIdVar : prompt.trim();
+
+    // If specific conversation ID provided, retrieve it
+    if (conversationId && conversationId.length > 0 && !conversationId.includes('*')) {
+      return this.getConversation(conversationId, startTime);
+    }
+
+    // Otherwise, list conversations for agent
+    return this.listConversations(startTime, context);
+  }
+
+  /**
+   * Retrieve a specific conversation by ID
+   */
+  private async getConversation(
+    conversationId: string,
+    startTime: number,
+  ): Promise<ProviderResponse> {
+    logger.debug('[ElevenLabs History] Retrieving conversation', {
+      conversationId,
+    });
+
+    try {
+      const response = await this.client.get<ConversationHistoryResponse>(
+        `/convai/conversations/${conversationId}`,
+      );
+
+      const latency = Date.now() - startTime;
+
+      return {
+        output: JSON.stringify(response, null, 2),
+        metadata: {
+          conversationId: response.conversation_id,
+          agentId: response.agent_id,
+          status: response.status,
+          duration: response.duration_seconds,
+          turnCount: response.history?.length || 0,
+          latency,
+        },
+      };
+    } catch (error) {
+      logger.error('[ElevenLabs History] Failed to retrieve conversation', {
+        conversationId,
+        error: error instanceof Error ? error.message : String(error),
+      });
+
+      return {
+        error: `Failed to retrieve conversation: ${error instanceof Error ? error.message : String(error)}`,
+      };
+    }
+  }
+
+  /**
+   * List conversations for an agent
+   */
+  private async listConversations(
+    startTime: number,
+    context?: CallApiContextParams,
+  ): Promise<ProviderResponse> {
+    const agentId = context?.vars?.agentId || this.config.agentId;
+
+    if (!agentId) {
+      return {
+        error:
+          'Agent ID is required to list conversations. Provide agentId in config or context.vars',
+      };
+    }
+
+    logger.debug('[ElevenLabs History] Listing conversations', {
+      agentId,
+    });
+
+    try {
+      // Build query parameters
+      const params: Record<string, any> = {};
+
+      if (context?.vars?.status) {
+        params.status = context.vars.status;
+      }
+
+      if (context?.vars?.startDate) {
+        params.start_date = context.vars.startDate;
+      }
+
+      if (context?.vars?.endDate) {
+        params.end_date = context.vars.endDate;
+      }
+
+      if (context?.vars?.limit) {
+        params.limit = context.vars.limit;
+      }
+
+      // Fetch conversations
+      const queryString = new URLSearchParams(params as Record<string, string>).toString();
+      const url = `/convai/agents/${agentId}/conversations${queryString ? `?${queryString}` : ''}`;
+      const response = await this.client.get<{ conversations: ConversationHistoryResponse[] }>(url);
+
+      const latency = Date.now() - startTime;
+
+      // Format summary
+      const summary = {
+        agent_id: agentId,
+        total_conversations: response.conversations.length,
+        conversations: response.conversations.map((conv) => ({
+          conversation_id: conv.conversation_id,
+          status: conv.status,
+          duration_seconds: conv.duration_seconds,
+          turn_count: conv.history?.length || 0,
+          created_at: conv.created_at,
+        })),
+      };
+
+      return {
+        output: JSON.stringify(summary, null, 2),
+        metadata: {
+          agentId,
+          conversationCount: response.conversations.length,
+          latency,
+        },
+      };
+    } catch (error) {
+      logger.error('[ElevenLabs History] Failed to list conversations', {
+        agentId,
+        error: error instanceof Error ? error.message : String(error),
+      });
+
+      return {
+        error: `Failed to list conversations: ${error instanceof Error ? error.message : String(error)}`,
+      };
+    }
+  }
+}

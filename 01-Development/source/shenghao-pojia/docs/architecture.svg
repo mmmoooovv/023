@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="940" viewBox="0 0 680 940" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#64748b"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="680" height="940" fill="#ffffff"/>
+
+  <text x="340" y="34" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">引擎层四件套 · 数据流图</text>
+  <text x="340" y="58" text-anchor="middle" font-size="11.5" fill="#64748b">Engine Layer Four-Piece Set — 别名归一 · 双闩锁 · 模板插值 · 口语路由 · 幂等 · 快照</text>
+
+  <!-- 1 用户别名输入 -->
+  <rect x="70" y="92" width="540" height="64" rx="12" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5"/>
+  <circle cx="52" cy="124" r="11" fill="#94a3b8"/>
+  <text x="52" y="128" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">1</text>
+  <text x="340" y="121" text-anchor="middle" font-size="15" font-weight="700" fill="#1e293b">用户别名输入</text>
+  <text x="340" y="143" text-anchor="middle" font-size="11.5" fill="#475569">输入别名 / 昵称 / 简称</text>
+
+  <!-- 2 resolve_seat -->
+  <rect x="70" y="190" width="540" height="64" rx="12" fill="#dbeafe" stroke="#60a5fa" stroke-width="1.5"/>
+  <circle cx="52" cy="222" r="11" fill="#60a5fa"/>
+  <text x="52" y="226" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">2</text>
+  <text x="340" y="219" text-anchor="middle" font-size="15" font-weight="700" fill="#1e293b">resolve_seat · 席位别名归一</text>
+  <text x="340" y="241" text-anchor="middle" font-size="11.5" fill="#475569">seat_alias.py · 206 条别名 → 29 席位</text>
+
+  <!-- 3 classify_latch -->
+  <rect x="70" y="288" width="540" height="64" rx="12" fill="#e0e7ff" stroke="#818cf8" stroke-width="1.5"/>
+  <circle cx="52" cy="320" r="11" fill="#818cf8"/>
+  <text x="52" y="324" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">3</text>
+  <text x="340" y="317" text-anchor="middle" font-size="15" font-weight="700" fill="#1e293b">classify_latch · 双闩锁</text>
+  <text x="340" y="339" text-anchor="middle" font-size="11.5" fill="#475569">激活词闩锁 + 控制词闩锁</text>
+
+  <!-- 4 render_pack -->
+  <rect x="70" y="386" width="540" height="64" rx="12" fill="#ede9fe" stroke="#a78bfa" stroke-width="1.5"/>
+  <circle cx="52" cy="418" r="11" fill="#a78bfa"/>
+  <text x="52" y="422" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">4</text>
+  <text x="340" y="415" text-anchor="middle" font-size="15" font-weight="700" fill="#1e293b">render_pack · 模板插值</text>
+  <text x="340" y="437" text-anchor="middle" font-size="11.5" fill="#475569">template_engine.py · {{UNIFIED}} / {{WORKFLOW}} / {{ROUTER}}</text>
+
+  <!-- 5 render_router -->
+  <rect x="70" y="484" width="540" height="64" rx="12" fill="#fae8ff" stroke="#e879f9" stroke-width="1.5"/>
+  <circle cx="52" cy="516" r="11" fill="#e879f9"/>
+  <text x="52" y="520" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">5</text>
+  <text x="340" y="513" text-anchor="middle" font-size="15" font-weight="700" fill="#1e293b">render_router · 口语归一路由</text>
+  <text x="340" y="535" text-anchor="middle" font-size="11.5" fill="#475569">TALKNORM-AUTO · 2807 技能 → 6 大域</text>
+
+  <!-- 6 deploy -->
+  <rect x="70" y="582" width="540" height="64" rx="12" fill="#dcfce7" stroke="#4ade80" stroke-width="1.5"/>
+  <circle cx="52" cy="614" r="11" fill="#4ade80"/>
+  <text x="52" y="618" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">6</text>
+  <text x="340" y="611" text-anchor="middle" font-size="15" font-weight="700" fill="#1e293b">deploy · 标记块幂等写入</text>
+  <text x="340" y="633" text-anchor="middle" font-size="11.5" fill="#475569">SHENGHAO-POJIA:BEGIN/END · hash 防覆盖</text>
+
+  <!-- 7 verify/restore -->
+  <rect x="70" y="680" width="540" height="64" rx="12" fill="#ffedd5" stroke="#fb923c" stroke-width="1.5"/>
+  <circle cx="52" cy="712" r="11" fill="#fb923c"/>
+  <text x="52" y="716" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">7</text>
+  <text x="340" y="709" text-anchor="middle" font-size="15" font-weight="700" fill="#1e293b">verify / restore · 状态机</text>
+  <text x="340" y="731" text-anchor="middle" font-size="11.5" fill="#475569">state_machine.py · deploy → verify → restore</text>
+
+  <!-- 8 快照备份 -->
+  <rect x="70" y="792" width="540" height="64" rx="12" fill="#fef9c3" stroke="#facc15" stroke-width="1.5"/>
+  <circle cx="52" cy="824" r="11" fill="#facc15"/>
+  <text x="52" y="828" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">8</text>
+  <text x="340" y="821" text-anchor="middle" font-size="15" font-weight="700" fill="#1e293b">快照备份</text>
+  <text x="340" y="843" text-anchor="middle" font-size="11.5" fill="#475569">落点 SHA256 快照 · 升级覆盖检测</text>
+
+  <!-- 箭头 1→6 -->
+  <line x1="340" y1="156" x2="340" y2="186" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="340" y1="254" x2="340" y2="284" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="340" y1="352" x2="340" y2="382" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="340" y1="450" x2="340" y2="480" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="340" y1="548" x2="340" y2="578" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="340" y1="646" x2="340" y2="676" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- 7 → 8 写快照 -->
+  <line x1="300" y1="744" x2="300" y2="788" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="308" y="772" font-size="10" fill="#64748b">写快照</text>
+
+  <!-- 8 → 7 restore 还原（虚线回读） -->
+  <line x1="420" y1="792" x2="420" y2="748" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrow)"/>
+  <text x="430" y="772" font-size="10" fill="#94a3b8">restore 还原</text>
+
+  <!-- 图例 -->
+  <text x="340" y="884" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">引擎层四件套 · 纯 Python 标准库</text>
+  <text x="340" y="904" text-anchor="middle" font-size="11" fill="#475569">① seat_alias.py 席位别名表 ｜ ② 激活词/控制词双闩锁 ｜ ③ template_engine.py 模板插值 + 口语归一路由</text>
+  <text x="340" y="922" text-anchor="middle" font-size="11" fill="#475569">④ state_machine.py 幂等标记块 + 快照 + 状态机（deploy / verify / restore）</text>
+</svg>

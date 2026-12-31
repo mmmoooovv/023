@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
+description: Model Armor response fixtures
+sharing: false
+prompts:
+  - '{{case}}'
+providers:
+  - file://fixture-provider.cjs
+tests:
+  - vars: { case: synthetic-clean }
+    assert:
+      - type: guardrails
+  - vars: { case: synthetic-match }
+    assert:
+      - type: not-guardrails

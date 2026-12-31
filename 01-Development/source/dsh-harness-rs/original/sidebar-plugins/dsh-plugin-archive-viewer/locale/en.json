@@ -1,0 +1,11 @@
+{
+  "meta": {
+    "title": "Archived chats",
+    "description": "Read archived sessions back: list, full transcript, tool calls, and one-click restore."
+  },
+  "panel": {
+    "label": "Archived chats",
+    "title": "Archived chats",
+    "subtitle": "Archiving only hides a conversation from the sidebar; its log stays on disk."
+  }
+}

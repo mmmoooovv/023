@@ -1,0 +1,9 @@
+{ eqnNames := #[Lean.Name.mkStr (Lean.Name.mkStr (Lean.Name.mkStr (Lean.Name.mkNum `_private.elab.matchEqs 0) "f") "match_1") "eq_1",
+                Lean.Name.mkStr (Lean.Name.mkStr (Lean.Name.mkStr (Lean.Name.mkNum `_private.elab.matchEqs 0) "f") "match_1") "eq_2",
+                Lean.Name.mkStr (Lean.Name.mkStr (Lean.Name.mkStr (Lean.Name.mkNum `_private.elab.matchEqs 0) "f") "match_1") "eq_3"] }
+f.match_1 : (motive : List Nat → Sort u_1) →
+  (x : List Nat) → (Unit → motive []) → ((a : Nat) → motive [a]) → ((x : List Nat) → motive x) → motive x
+f.match_1.splitter : ∀ (motive : List Nat → Prop) (x : List Nat),
+  (∀ (_ : Unit), motive []) →
+    (∀ (a : Nat), motive [a]) →
+      (∀ (x : List Nat), (x = [] → False) → (∀ (a : Nat), x = [a] → False) → motive x) → motive x

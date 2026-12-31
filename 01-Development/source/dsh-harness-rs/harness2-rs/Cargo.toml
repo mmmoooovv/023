@@ -1,0 +1,10 @@
+[package]
+name = "harness2-rs"
+version = "0.1.0"
+edition = "2021"
+description = "Rust rewrite of Harness^2: recursive agent harnessing for an open world (core recursion, harness tree, selection, library, demo)"
+license = "Apache-2.0"
+
+[[bin]]
+name = "harness2-rs"
+path = "src/main.rs"

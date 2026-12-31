@@ -1,0 +1,26 @@
+# yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
+description: 'WatsonX Model Comparison'
+
+prompts:
+  - 'Answer the following question in 1-2 sentences: {{question}}'
+
+providers:
+  - id: watsonx:chat:ibm/granite-4-h-small
+    label: 'Granite 4 H Small'
+  - id: watsonx:chat:meta-llama/llama-3-3-70b-instruct
+    label: 'Llama 3.3 70B'
+  - id: watsonx:chat:mistralai/mistral-small-3-1-24b-instruct-2503
+    label: 'Mistral Small 3.1'
+
+tests:
+  - vars:
+      question: 'What is the capital of France?'
+    assert:
+      - type: contains
+        value: 'Paris'
+
+  - vars:
+      question: 'What is 2+2?'
+    assert:
+      - type: contains
+        value: '4'

@@ -1,0 +1,17 @@
+# yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
+description: Test a prompt template on Vertex AI
+sharing: false
+prompts:
+  - What is the capital of France?
+providers:
+  - id: vertex:chat:gemini-3.8-flash
+    config:
+      projectId: PROJECT
+      region: us
+      expressMode: false
+      modelArmor:
+        promptTemplate: projects/PROJECT/locations/us/templates/TEMPLATE
+tests:
+  - assert:
+      - type: icontains
+        value: Paris

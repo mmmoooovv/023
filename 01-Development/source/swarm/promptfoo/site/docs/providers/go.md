@@ -1,0 +1,91 @@
+---
+sidebar_label: Custom Go (Golang)
+description: Write an experimental custom Go provider for Promptfoo, implement the exported CallApi function, and run a local fixture from an importable Go module.
+---
+
+# Custom Go Provider
+
+The experimental Go provider loads trusted local Go code and calls its exported `CallApi` function for each prompt. The function can execute host code or call external services; review the provider and its dependencies before running it. The current generated wrapper supports `CallApi`, not embedding or classification methods.
+
+:::info
+The golang provider is experimental
+:::
+
+## Quick Start
+
+You can initialize a new Go provider project using:
+
+```sh
+npx promptfoo@latest init --example provider-golang
+```
+
+## Provider Interface
+
+Your Go code must implement the `CallApi` function with this signature:
+
+```go
+func CallApi(prompt string, options map[string]interface{}, ctx map[string]interface{}) (map[string]interface{}, error)
+```
+
+The function should:
+
+- Accept a prompt string and configuration options
+- Return a map containing an "output" key with the response
+- Return an error if the operation fails
+
+## Configuration
+
+To configure the Go provider, you need to specify the path to your Go script and any additional options you want to pass to the script. Here's an example configuration in YAML format:
+
+```yaml
+providers:
+  - id: 'file://path/to/your/script.go'
+    label: 'Go Provider' # Optional display label for this provider
+    config:
+      additionalOption: 123
+```
+
+## Example Implementation
+
+Create an importable module in a disposable directory:
+
+```bash
+go mod init example.invalid/promptfoo-fixture
+```
+
+```go title="provider.go"
+package provider
+
+import (
+    "errors"
+    "strings"
+)
+
+func CallApi(prompt string, options map[string]interface{}, ctx map[string]interface{}) (map[string]interface{}, error) {
+    if strings.TrimSpace(prompt) == "" {
+        return nil, errors.New("prompt is empty")
+    }
+    return map[string]interface{}{"output": prompt}, nil
+}
+```
+
+Use a named, importable package as shown above when the provider lives in a regular Go module.
+Promptfoo builds its generated entry point separately and imports the package through the module
+path from `go.mod`, so repository-wide commands such as `go build ./...` continue to work. The
+`CallApi` symbol must be exported. Existing `package main` providers remain supported, but a provider
+without its own `main` function cannot also be built as a standalone command.
+
+## Using the Provider
+
+```yaml title="promptfooconfig.yaml"
+providers:
+  - file://./provider.go
+prompts:
+  - 'synthetic fixture'
+tests:
+  - assert:
+      - type: equals
+        value: synthetic fixture
+```
+
+Run `npx promptfoo eval --no-share`. This fixture executes local Go code and makes no model or grader request. If you add a hosted API client, configure its credential outside persisted provider options, validate failures without returning raw upstream data, and disclose the recipient and billing.

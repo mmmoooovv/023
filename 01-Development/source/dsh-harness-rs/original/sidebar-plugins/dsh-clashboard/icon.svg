@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Clash Console">
+  <rect x="3" y="3" width="58" height="58" rx="16" fill="#2f6df6" />
+  <path d="M13 21h16M35 21h16M13 32h9M26 32h25M13 43h24M41 43h10" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round" />
+  <circle cx="31" cy="21" r="4" fill="#ffffff" />
+  <circle cx="22" cy="32" r="4" fill="#ffffff" />
+  <circle cx="39" cy="43" r="4" fill="#ffffff" />
+</svg>

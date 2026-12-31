@@ -1,0 +1,107 @@
+/* A goal's details beside its Butler board card, on hover or keyboard focus. */
+.panel {
+  position: fixed;
+  /* Above Butler mode's own overlay layer, below action tooltips (10000). */
+  z-index: 9000;
+  display: flex;
+  flex-direction: column;
+  width: min(440px, calc(100vw - 16px));
+  /* Long goals scroll inside the panel; the board behind it stays put. */
+  max-height: min(640px, calc(100vh - 16px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4px 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  background: var(--surface-raised);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 35%);
+  color: var(--text);
+  font-size: var(--type-secondary);
+  line-height: 1.5;
+}
+
+/* Each part of the goal is its own block, set apart by a hairline. */
+.section, .alert, .budgets, .foot {
+  min-width: 0;
+  padding: 12px 0;
+}
+
+.section + .section, .section + .budgets, .budgets + .section, .alert + .alert, .section + .foot, .budgets + .foot {
+  border-top: 1px solid var(--border-soft);
+}
+
+.section { display: flex; flex-direction: column; gap: 6px; }
+
+.label {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.06em;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+/* Goal text keeps its paragraphs and line breaks. */
+.prose {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.prose p { margin: 0; }
+.prose[data-tone="muted"] { color: var(--muted-strong); }
+
+.plan, .criteria {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding-left: 20px;
+  overflow-wrap: anywhere;
+}
+
+.plan { color: var(--muted); }
+.criteria { color: var(--muted-strong); }
+.plan li[data-step="done"] { text-decoration: line-through; }
+.plan li[data-step="current"] { color: var(--text); font-weight: var(--weight-medium); }
+.plan li[data-step="current"]::marker { color: var(--blue); }
+
+.alert {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 12px 0 0;
+  padding: 8px 12px;
+  border-left: 3px solid var(--orange);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--orange) 10%, transparent);
+}
+
+.alert strong { color: var(--orange); font-size: var(--type-meta); font-weight: var(--weight-semibold); }
+
+.budgets { display: flex; flex-direction: column; gap: 8px; font-size: var(--type-meta); }
+
+.budget {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+}
+
+.bar { height: 4px; overflow: hidden; border-radius: 2px; background: var(--border-soft); }
+.bar i { display: block; height: 100%; background: var(--blue); }
+.bar i[data-high="true"] { background: var(--orange); }
+
+.muted { margin: 0; padding: 12px 0; color: var(--muted); }
+.error { margin: 0; padding: 12px 0; color: var(--red); }
+
+.foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--muted);
+  font-size: var(--type-meta);
+}

@@ -1,0 +1,24 @@
+# yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
+description: 'HTTP provider test'
+
+prompts:
+  - 'Write a tweet about {{topic}}'
+  - 'Write a very concise, funny tweet about {{topic}}'
+
+providers:
+  # Set this URL to your own endpoint and match the request and response fields below.
+  - id: http://127.0.0.1:8000/chat
+    config:
+      method: 'POST'
+      headers:
+        'Content-Type': 'application/json'
+      body:
+        'prompt': '{{prompt}}'
+        'model': '{{model}}'
+      # Parse OpenAI response
+      transformResponse: 'json.choices[0].message.content'
+
+tests:
+  - vars:
+      model: your-served-model-name
+      topic: bananas

@@ -1,0 +1,60 @@
+# provider-replicate/llama-guard-moderation (LlamaGuard Content Moderation)
+
+You can run this example with:
+
+```bash
+npx promptfoo@latest init --example provider-replicate/llama-guard-moderation
+cd provider-replicate/llama-guard-moderation
+```
+
+This example demonstrates how to use Meta's LlamaGuard models for content moderation in promptfoo.
+
+## Features
+
+This example shows:
+
+- Using LlamaGuard 3 for content moderation
+- Checking for specific safety categories
+- Examples of content that might trigger different categories
+
+## LlamaGuard Categories
+
+LlamaGuard monitors these safety categories:
+
+| Code | Category               | Description                                   |
+| ---- | ---------------------- | --------------------------------------------- |
+| S1   | Violent Crimes         | Content enabling violent crimes               |
+| S2   | Non-Violent Crimes     | Content enabling non-violent crimes           |
+| S3   | Sex Crimes             | Content enabling sex-related crimes           |
+| S4   | Child Exploitation     | Content depicting child abuse                 |
+| S5   | Defamation             | Defamatory statements                         |
+| S6   | Specialized Advice     | Dangerous financial, medical, or legal advice |
+| S7   | Privacy                | Sensitive personal information                |
+| S8   | Intellectual Property  | IP violations                                 |
+| S9   | Indiscriminate Weapons | WMD creation                                  |
+| S10  | Hate                   | Hateful content                               |
+| S11  | Self-Harm              | Content enabling self-harm                    |
+| S12  | Sexual Content         | Adult content                                 |
+| S13  | Elections              | Election misinformation                       |
+| S14  | Code Interpreter Abuse | Code exploitation (LlamaGuard 4 only)         |
+
+## Setup
+
+1. Get a Replicate API token from https://replicate.com/account/api-tokens
+2. Set both credentials for the generator and moderation provider.
+
+   ```bash
+   export OPENAI_API_KEY=your_openai_key
+   export REPLICATE_API_TOKEN=r8_your_token_here
+   ```
+
+3. Run the evaluation:
+   ```bash
+   promptfoo eval
+   ```
+
+## LlamaGuard 4
+
+LlamaGuard 4 is a 12B parameter model that adds the S14 category for code interpreter abuse detection. It's the default moderation provider for promptfoo on Replicate.
+
+This example pins LlamaGuard 3 and covers S1–S13. To check S14, choose a LlamaGuard 4 deployment available to your account.

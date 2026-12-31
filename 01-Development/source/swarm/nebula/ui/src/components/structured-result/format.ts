@@ -1,0 +1,185 @@
+/**
+ * Generic formatting heuristics.
+ *
+ * Every heuristic here is a presentation nicety with a safe structural
+ * fallback: if a guess does not apply, the value is shown as written. Nothing
+ * here assigns severity, trust or success — an unrecognised status renders as
+ * a neutral badge with its own text, never as an error or a pass. The exact
+ * value always travels alongside the display form so it can be copied back.
+ */
+
+import { ExactNumber, stringifyExactJson } from "../../api/exactJson";
+
+export type FormatHint =
+  | "text"
+  | "code"
+  | "timestamp"
+  | "url"
+  | "badge"
+  | "number"
+  | "identifier";
+
+export const FORMAT_HINTS: FormatHint[] = [
+  "text",
+  "code",
+  "timestamp",
+  "url",
+  "badge",
+  "number",
+  "identifier",
+];
+
+export type ValueKind =
+  | "null"
+  | "boolean"
+  | "number"
+  | "timestamp"
+  | "url"
+  | "path"
+  | "hex"
+  | "identifier"
+  | "badge"
+  | "text";
+
+export interface FormattedValue {
+  kind: ValueKind;
+  /** What the cell shows. */
+  display: string;
+  /** The exact value, for copying and for the inspector. */
+  full: string;
+  /** Carried on the element so the original is one hover away. */
+  title?: string;
+  /** Only ever set for a scheme a browser can open safely. */
+  href?: string;
+  monospace: boolean;
+  alignEnd: boolean;
+  truncated: boolean;
+}
+
+const ISO_TIMESTAMP = /^\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?)?$/;
+const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
+const LONG_HEX = /^(?:0x)?[0-9a-fA-F]{16,}$/;
+const IDENTIFIER_KEY = /(?:^|[_.-])(?:id|ids|uuid|guid|hash|sha1|sha256|sha512|md5|digest|fingerprint|checksum|token)$/i;
+const STATUS_KEY = /(?:^|[_.-])(?:status|state|result|outcome|severity|level|verdict|disposition|phase|kind|type)$/i;
+const ABSOLUTE_PATH = /^(?:\/[^\s/]+)+\/?$|^[A-Za-z]:\\[^\s]*$/;
+const SAFE_PROTOCOLS = new Set(["http:", "https:", "mailto:"]);
+
+/** The preview length past which text is truncated and made expandable. */
+export const TEXT_PREVIEW_CHARS = 160;
+const HEX_EDGE_CHARS = 8;
+
+/**
+ * A href only for schemes a browser opens without executing result content.
+ * `javascript:`, `data:` and anything unparseable stay plain text.
+ */
+export function safeHref(value: string): string | undefined {
+  const trimmed = value.trim();
+  if (!trimmed || /[\u0000-\u001f]/.test(trimmed)) return undefined;
+  let parsed: URL;
+  try {
+    parsed = new URL(trimmed);
+  } catch {
+    // diagnostic-expected: most strings are not URLs; they render as text.
+    return undefined;
+  }
+  return SAFE_PROTOCOLS.has(parsed.protocol) ? parsed.href : undefined;
+}
+
+function localizedTimestamp(value: string): string | undefined {
+  if (!ISO_TIMESTAMP.test(value)) return undefined;
+  const parsed = new Date(DATE_ONLY.test(value) ? `${value}T00:00:00Z` : value);
+  if (Number.isNaN(parsed.getTime())) return undefined;
+  try {
+    return DATE_ONLY.test(value)
+      ? new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeZone: "UTC" }).format(parsed)
+      : new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(parsed);
+  } catch {
+    // diagnostic-expected: an unavailable locale falls back to the written value.
+    return undefined;
+  }
+}
+
+function compactHex(value: string): string {
+  return `${value.slice(0, HEX_EDGE_CHARS)}…${value.slice(-HEX_EDGE_CHARS)}`;
+}
+
+function base(kind: ValueKind, display: string, full: string): FormattedValue {
+  return { kind, display, full, monospace: false, alignEnd: false, truncated: false };
+}
+
+/**
+ * Describe one scalar for display. `key` only nudges presentation; an unknown
+ * key still produces a readable value.
+ */
+export function formatValue(
+  key: string | number | undefined,
+  value: unknown,
+  hint?: FormatHint,
+): FormattedValue {
+  if (value === null) return { ...base("null", "null", "null"), monospace: true };
+  if (value === undefined) return { ...base("null", "not present", "undefined"), monospace: true };
+  if (typeof value === "boolean") return base("boolean", value ? "true" : "false", String(value));
+  if (typeof value === "number" || typeof value === "bigint" || value instanceof ExactNumber) {
+    // Never reformatted: a measurement is aligned, not rounded or grouped.
+    return { ...base("number", String(value), String(value)), alignEnd: true, monospace: true };
+  }
+  if (typeof value !== "string") {
+    const rendered = String(value);
+    return { ...base("text", rendered, rendered), monospace: true };
+  }
+
+  const name = key === undefined ? "" : String(key);
+  if (hint === "timestamp" || (hint === undefined && ISO_TIMESTAMP.test(value))) {
+    const localized = localizedTimestamp(value);
+    if (localized) return { ...base("timestamp", localized, value), title: value };
+  }
+  if (hint === "url" || hint === undefined) {
+    const href = safeHref(value);
+    if (href) return { ...base("url", value, value), href, title: value };
+  }
+  if (hint === "identifier" || hint === "code") {
+    return { ...base("identifier", value, value), monospace: true };
+  }
+  if (hint === "badge") return base("badge", value, value);
+  if (LONG_HEX.test(value)) {
+    return { ...base("hex", compactHex(value), value), title: value, monospace: true, truncated: true };
+  }
+  if (IDENTIFIER_KEY.test(name)) return { ...base("identifier", value, value), monospace: true };
+  if (ABSOLUTE_PATH.test(value)) {
+    // A host path is not something this browser can open, so it is shown as
+    // text an operator can copy rather than a link that would not work.
+    return { ...base("path", value, value), monospace: true };
+  }
+  if (hint === undefined && STATUS_KEY.test(name) && value.length > 0 && value.length <= 48 && !value.includes("\n")) {
+    return base("badge", value, value);
+  }
+  if (value.length > TEXT_PREVIEW_CHARS) {
+    return { ...base("text", `${value.slice(0, TEXT_PREVIEW_CHARS)}…`, value), title: value, truncated: true };
+  }
+  return base("text", value, value);
+}
+
+/** A one-line form of any value, for table cells and collapsed rows. */
+export function compactValue(value: unknown, limit = 80): string {
+  if (value === null) return "null";
+  if (typeof value === "string") return value.length > limit ? `${value.slice(0, limit)}…` : value;
+  if (Array.isArray(value)) return `[${value.length}]`;
+  if (typeof value === "object" && !(value instanceof ExactNumber)) {
+    const keys = Object.keys(value as object);
+    return `{${keys.length}}`;
+  }
+  return String(value);
+}
+
+/** The exact text a copy action puts on the clipboard. */
+export function copyText(value: unknown): string {
+  if (typeof value === "string") return value;
+  if (value === undefined) return "undefined";
+  try {
+    return stringifyExactJson(value) ?? String(value);
+  } catch (error) {
+    // diagnostic-expected: an unserialisable value still copies its own text.
+    void error;
+    return String(value);
+  }
+}

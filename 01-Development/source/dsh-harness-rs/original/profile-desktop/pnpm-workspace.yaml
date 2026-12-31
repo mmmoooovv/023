@@ -1,0 +1,18 @@
+packages:
+  - .
+
+nodeLinker: hoisted
+autoInstallPeers: false
+minimumReleaseAgeExclude:
+  - '@botharness/browser@1.5.0 || 1.5.2'
+  - '@botharness/cloudflared-darwin-arm64@1.5.0 || 1.5.2'
+  - '@botharness/cloudflared-darwin-x64@1.5.0 || 1.5.2'
+  - '@botharness/cloudflared-linux-arm64@1.5.0 || 1.5.2'
+  - '@botharness/cloudflared-linux-x64@1.5.0 || 1.5.2'
+  - '@botharness/cloudflared-win32-x64@1.5.0 || 1.5.2'
+  - '@botharness/computer@1.5.0 || 1.5.2'
+  - '@botharness/core@1.5.0 || 1.5.2'
+  - '@botharness/im-provider@4.32.0-botharness.22'
+  - '@botharness/ui@1.5.0 || 1.5.2'
+  - deepseekbot@1.5.0 || 1.5.2
+  - dshmarket@1.74.0

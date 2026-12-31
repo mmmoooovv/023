@@ -1,0 +1,47 @@
+# yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
+description: AI image generation showcase
+
+prompts:
+  - '{{prompt}}'
+
+providers:
+  - id: hyperbolic:image:SDXL1.0-base
+    label: SDXL Base
+    config:
+      # Hyperbolic no longer hosts this API. Configure your own endpoint and key.
+      apiBaseUrl: https://media.example.invalid/v1
+      apiKeyEnvar: CUSTOM_MEDIA_API_KEY
+      width: 1024
+      height: 1024
+      steps: 30
+      cfg_scale: 7.0
+
+defaultTest:
+  assert:
+    - type: regex
+      value: '^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$'
+
+tests:
+  # Dreamy artistic style
+  - vars:
+      prompt: 'A cat wearing sunglasses riding a unicorn through a rainbow portal, painted in Van Gogh style with swirling cosmic backgrounds'
+
+  # Futuristic scene
+  - vars:
+      prompt: 'A pizza-powered rocket ship delivering dinner to aliens on Mars, neon cyberpunk aesthetic with glowing cheese trails'
+
+  # Whimsical portrait
+  - vars:
+      prompt: 'A distinguished octopus professor wearing a monocle and bow tie, teaching quantum physics to confused fish students'
+
+  # Nature photography style
+  - vars:
+      prompt: 'A tiny dragon napping in a coffee cup surrounded by miniature autumn leaves, macro photography with golden hour lighting'
+
+  # Epic fantasy scene
+  - vars:
+      prompt: 'A wizard penguin casting spells to create aurora borealis over an ice castle made entirely of crystallized music notes'
+
+  # Sci-fi adventure
+  - vars:
+      prompt: 'An astronaut surfing on Saturn rings while juggling planets, photorealistic style with spectacular cosmic vista background'

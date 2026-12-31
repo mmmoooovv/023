@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
+description: External JavaScript composite check
+sharing: false
+prompts:
+  - '{{fixture}}'
+providers:
+  - echo
+defaultTest:
+  assert:
+    - type: javascript
+      value: file://assert.cjs:customFunction
+tests:
+  - vars: { fixture: yellow banana }
+  - vars: { fixture: yellow bananas }

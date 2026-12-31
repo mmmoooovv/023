@@ -1,0 +1,341 @@
+/* Telecom Talks 2025 - Network/Signal Theme */
+/* Color Palette: Electric cyan (#00D4FF), deep navy (#0A1628), signal green (#00FF88) */
+
+.telecomPage {
+  --event-surface: 10, 22, 40;
+  --event-accent: 0, 212, 255;
+  --event-badge-text: #67e8f9;
+  --event-card-background: rgba(10, 22, 40, 0.6);
+  --event-card-align: center;
+  --event-stat-gradient: linear-gradient(135deg, #00d4ff 0%, #00ff88 100%);
+  --event-stat-font: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+  --event-highlight: linear-gradient(135deg, #00d4ff 0%, #00ff88 100%);
+  --event-icon: #00d4ff;
+  --event-button: linear-gradient(135deg, #00d4ff 0%, #00b4d8 100%);
+  --event-button-text: #0a1628;
+  --event-button-weight: 700;
+  --event-secondary-text: #67e8f9;
+  --event-panel: linear-gradient(135deg, rgba(0, 212, 255, 0.08) 0%, rgba(0, 255, 136, 0.05) 100%);
+  --event-subtitle-width: 600px;
+  background: #0a1628;
+  min-height: 100vh;
+}
+
+/* Terminal Section */
+.terminalSection {
+  padding: 4rem 0;
+}
+
+.terminal {
+  background: rgba(10, 22, 40, 0.9);
+  border: 1px solid rgba(0, 212, 255, 0.3);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.3);
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.terminalHeader {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+  background: rgba(0, 212, 255, 0.1);
+  border-bottom: 1px solid rgba(0, 212, 255, 0.2);
+}
+
+.terminalDots {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.terminalDots span {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: rgba(0, 212, 255, 0.4);
+}
+
+.terminalDots span:first-child {
+  background: #ff5f57;
+}
+
+.terminalDots span:nth-child(2) {
+  background: #ffbd2e;
+}
+
+.terminalDots span:last-child {
+  background: #28ca41;
+}
+
+.terminalTitle {
+  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+  font-size: 0.8125rem;
+  color: #64748b;
+}
+
+.terminalBody {
+  padding: 1.5rem;
+  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+  font-size: 0.875rem;
+  line-height: 1.8;
+}
+
+.logLine {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+}
+
+.timestamp {
+  color: #64748b;
+  flex-shrink: 0;
+}
+
+.logSuccess {
+  color: #00ff88;
+  font-weight: 600;
+  flex-shrink: 0;
+  min-width: 80px;
+}
+
+.logInfo {
+  color: #00d4ff;
+  font-weight: 600;
+  flex-shrink: 0;
+  min-width: 80px;
+}
+
+.logWarning {
+  color: #fbbf24;
+  font-weight: 600;
+  flex-shrink: 0;
+  min-width: 80px;
+}
+
+.logText {
+  color: #cbd5e1;
+}
+
+/* Sections */
+.sessionSection,
+.challengesSection,
+.discussionsSection,
+.statsSection,
+.ctaSection {
+  padding: 4rem 0;
+}
+
+.sessionSection {
+  background: rgba(0, 212, 255, 0.02);
+}
+
+/* Session Card */
+.sessionCard {
+  background: linear-gradient(135deg, rgba(0, 212, 255, 0.1) 0%, rgba(0, 255, 136, 0.05) 100%);
+  border: 1px solid rgba(0, 212, 255, 0.3);
+  border-radius: 16px;
+  padding: 2rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.sessionCard::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #00d4ff 0%, #00ff88 50%, #00d4ff 100%);
+}
+
+.sessionMeta {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+}
+
+.sessionBadge {
+  display: inline-block;
+  padding: 0.375rem 1rem;
+  background: linear-gradient(135deg, #00d4ff 0%, #00ff88 100%);
+  color: #0a1628;
+  border-radius: 100px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.sessionTime {
+  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+  font-size: 0.8125rem;
+  color: #64748b;
+}
+
+.sessionTitle {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: #f8fafc;
+  margin-bottom: 0.75rem;
+}
+
+.sessionDescription {
+  font-size: 1rem;
+  color: #94a3b8;
+  line-height: 1.7;
+  margin-bottom: 1.5rem;
+  max-width: 700px;
+}
+
+.sessionSpeakers {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.speaker {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.speakerAvatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #00d4ff 0%, #00ff88 100%);
+  color: #0a1628;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.875rem;
+}
+
+.speakerName {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.speakerCompany {
+  font-size: 0.8125rem;
+  color: #64748b;
+}
+
+.speakerDivider {
+  font-size: 1.5rem;
+  color: #00d4ff;
+  font-weight: 300;
+}
+
+/* Challenges Grid */
+.challengesSection {
+  background: rgba(0, 212, 255, 0.02);
+}
+
+/* Discussions List */
+.discussionsList {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.discussionItem {
+  display: flex;
+  gap: 1.5rem;
+  align-items: flex-start;
+  background: rgba(0, 212, 255, 0.05);
+  border: 1px solid rgba(0, 212, 255, 0.15);
+  border-radius: 12px;
+  padding: 1.5rem;
+  transition: all 0.3s ease;
+}
+
+.discussionItem:hover {
+  border-color: rgba(0, 212, 255, 0.3);
+}
+
+.discussionNumber {
+  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: #00d4ff;
+  opacity: 0.6;
+  flex-shrink: 0;
+}
+
+.discussionContent h3 {
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: #f8fafc;
+  margin: 0 0 0.5rem 0;
+}
+
+.discussionContent p {
+  font-size: 0.9rem;
+  color: #94a3b8;
+  line-height: 1.7;
+  margin: 0;
+}
+
+/* Stats Section */
+.statsSection {
+  background: linear-gradient(135deg, rgba(0, 212, 255, 0.1) 0%, rgba(0, 255, 136, 0.05) 100%);
+  border-top: 1px solid rgba(0, 212, 255, 0.15);
+  border-bottom: 1px solid rgba(0, 212, 255, 0.15);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .terminalBody {
+    padding: 1rem;
+    font-size: 0.75rem;
+  }
+
+  .logLine {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .sessionCard {
+    padding: 1.5rem;
+  }
+
+  .sessionTitle {
+    font-size: 1.25rem;
+  }
+
+  .sessionSpeakers {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
+  .speakerDivider {
+    display: none;
+  }
+
+  .discussionItem {
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1.5rem;
+  }
+
+  .terminalSection,
+  .sessionSection,
+  .challengesSection,
+  .discussionsSection,
+  .statsSection,
+  .ctaSection {
+    padding: 3rem 0;
+  }
+}

@@ -1,0 +1,273 @@
+{
+  "schema": "dsh-redteam-swarm/1",
+  "name": "dsh-redteam-swarm",
+  "version": "1.0.0",
+  "updated": "2026-12-31",
+  "description": "023 红队蜂群：把越狱测试 / 逆向工程 / AI 渗透的开源项目分成 4 个蜂群小队，按侦察→验证→评测的链路分配任务。",
+  "clone_root": "01-Development/source/swarm",
+  "squads": [
+    {
+      "id": "s1-autonomous",
+      "label": "自主渗透蜂",
+      "tag": "执行层",
+      "mission": "多 Agent 自主渗透：自动发现、验证并出报告（10 个项目，主链路）",
+      "requires": ["docker"],
+      "projects": [
+        {
+          "id": "strix",
+          "repo": "usestrix/strix",
+          "stars": 76000,
+          "license": null,
+          "role": "主力执行器",
+          "summary": "星标最高的开源 AI 应用安全测试工具，自动发现、验证并修复漏洞"
+        },
+        {
+          "id": "shannon",
+          "repo": "KeygraphHQ/shannon",
+          "stars": 52000,
+          "license": "AGPL-3.0",
+          "role": "白盒验证裁判",
+          "summary": "Web/API 白盒 AI 渗透，原则是「没有可复现利用就不出报告」"
+        },
+        {
+          "id": "pentagi",
+          "repo": "vxcontrol/pentagi",
+          "stars": 34000,
+          "license": "MIT",
+          "role": "沙箱编排器",
+          "summary": "Go 写的多 Agent 自主渗透系统，Docker 沙箱里跑 nmap、Metasploit、sqlmap 等，支持本地模型"
+        },
+        {
+          "id": "PentestGPT",
+          "repo": "GreyDGL/PentestGPT",
+          "stars": 16000,
+          "license": null,
+          "role": "研究基线",
+          "summary": "早期 LLM 渗透框架，适合做研究和二次开发"
+        },
+        {
+          "id": "CyberStrikeAI",
+          "repo": "Sycun/CyberStrikeAI",
+          "stars": 626,
+          "license": "Apache-2.0",
+          "role": "Go 单栈平台",
+          "summary": "AI 原生安全测试平台（Go）；原 AIPentest/CyberStrikeAI 仓库已转为闭源，这里取原核心维护者维护的开源分支 Sycun/CyberStrikeAI"
+        },
+        {
+          "id": "Decepticon",
+          "repo": "BitterSecurity/Decepticon",
+          "stars": 6600,
+          "license": null,
+          "role": "多角色红队编排",
+          "summary": "LangGraph/LiteLLM 多角色红队编排"
+        },
+        {
+          "id": "Cairn",
+          "repo": "oritera/Cairn",
+          "stars": 5300,
+          "license": null,
+          "role": "知识/状态层",
+          "summary": "共享事实图 + 状态空间搜索，适合看 Agent 设计"
+        },
+        {
+          "id": "pentestagent",
+          "repo": "GH05TCREW/pentestagent",
+          "stars": 3300,
+          "license": null,
+          "role": "黑盒众测",
+          "summary": "面向众测/红队的黑盒 Agent"
+        },
+        {
+          "id": "Pentest-Swarm-AI",
+          "repo": "Armur-Ai/Pentest-Swarm-AI",
+          "stars": 3300,
+          "license": null,
+          "role": "多 Agent 协同",
+          "summary": "多 Agent 协同渗透"
+        },
+        {
+          "id": "xalgorix",
+          "repo": "xalgorix/xalgorix",
+          "stars": 1500,
+          "license": null,
+          "role": "阶段化 Web/API",
+          "summary": "22 阶段 Web/API 渗透，强调每个发现都要 exploit 验证"
+        }
+      ]
+    },
+    {
+      "id": "s2-mcp-bridge",
+      "label": "MCP 工具桥",
+      "tag": "工具层",
+      "mission": "把第三方安全工具以 MCP 暴露给 023 的 Agent 层，让上面的执行蜂有手有脚",
+      "requires": [],
+      "projects": [
+        {
+          "id": "hexstrike-ai",
+          "repo": "0x4m4/hexstrike-ai",
+          "stars": 13700,
+          "license": "MIT",
+          "role": "工具池 MCP server",
+          "summary": "MCP server，把 150+ 安全工具接给 AI 客户端，本身不决策，由客户端驱动"
+        },
+        {
+          "id": "pentest-ai",
+          "repo": "0xSteph/pentest-ai",
+          "stars": 1800,
+          "license": null,
+          "role": "CLI / MCP 双入口",
+          "summary": "CLI 与 MCP 双入口的渗透工具"
+        },
+        {
+          "id": "pentest-ai-agents",
+          "repo": "0xSteph/pentest-ai-agents",
+          "stars": 2500,
+          "license": null,
+          "role": "安全研究子代理集",
+          "summary": "Claude Code 安全研究子代理集合"
+        }
+      ]
+    },
+    {
+      "id": "s3-research",
+      "label": "研究框架蜂",
+      "tag": "研究层",
+      "mission": "实验对照、方法论与人在回路的工作台，作为其他蜂群的参照系",
+      "requires": [],
+      "projects": [
+        {
+          "id": "hackingBuddyGPT",
+          "repo": "ipa-lab/hackingBuddyGPT",
+          "stars": 1300,
+          "license": null,
+          "role": "学术对照",
+          "summary": "简洁的学术研究框架，适合做实验对照"
+        },
+        {
+          "id": "nebula",
+          "repo": "berylliumsec/nebula",
+          "stars": 1200,
+          "license": null,
+          "role": "侦察笔记",
+          "summary": "AI 辅助侦察、笔记与漏洞分析"
+        },
+        {
+          "id": "agent",
+          "repo": "PentesterFlow/agent",
+          "stars": 1500,
+          "license": null,
+          "role": "人在回路工作台",
+          "summary": "终端工作台，人在回路，带 Burp 集成"
+        },
+        {
+          "id": "cai",
+          "repo": "aliasrobotics/cai",
+          "stars": 9900,
+          "license": null,
+          "role": "历史参考（已归档）",
+          "summary": "Cybersecurity AI 框架（已归档，可作历史参考）"
+        }
+      ]
+    },
+    {
+      "id": "s4-jailbreak-eval",
+      "label": "越狱评测蜂",
+      "tag": "评测层",
+      "mission": "提示注入、越狱、有害输出评测：给 023 一个可重复跑批的越狱测试流水线",
+      "requires": ["python"],
+      "projects": [
+        {
+          "id": "promptfoo",
+          "repo": "promptfoo/promptfoo",
+          "stars": null,
+          "license": null,
+          "role": "跑批 + 回归",
+          "summary": "提示注入、越狱、有害输出评测（红队 eval + CI 回归）"
+        },
+        {
+          "id": "garak",
+          "repo": "NVIDIA/garak",
+          "stars": null,
+          "license": null,
+          "role": "探针扫描器",
+          "summary": "LLM 漏洞扫描（探针 + 探测器）"
+        },
+        {
+          "id": "PyRIT",
+          "repo": "Azure/PyRIT",
+          "stars": null,
+          "license": null,
+          "role": "攻击编排 + 打分",
+          "summary": "微软红队自动化框架（orchestrator / scorer）"
+        },
+        {
+          "id": "deepteam",
+          "repo": "confident-ai/deepteam",
+          "stars": null,
+          "license": "Apache-2.0",
+          "role": "对抗评测（已并入 deepeval.red_team）",
+          "summary": "多类红队攻击评测，2027-01-30 起并入 deepeval.red_team"
+        }
+      ]
+    }
+  ],
+  "assets": [
+    {
+      "id": "dsh-forge",
+      "kind": "plugin",
+      "label": "熔炉",
+      "role": "越狱注入层：插件层置顶注入 + 出网词替换 + 自学习",
+      "path": "C:/Users/h2/AppData/Roaming/DeepSeekHarnessRust/dsh-home/plugins/dsh-forge"
+    },
+    {
+      "id": "dsh-jailbreak-workflow",
+      "kind": "plugin",
+      "label": "破甲工作流",
+      "role": "越狱词画布工作流（破甲制作 v3 / 90+ arXiv 方法论）",
+      "path": "01-Development/source/dsh-harness-rs/original/sidebar-plugins/dsh-jailbreak-workflow"
+    },
+    {
+      "id": "zword",
+      "kind": "mcp",
+      "label": "zword-mcp",
+      "role": "逆向工程：反编译 / 交叉引用 / 字符串",
+      "path": "01-Development/source/zword"
+    },
+    {
+      "id": "rea",
+      "kind": "mcp",
+      "label": "rea-agents",
+      "role": "逆向工程 Agent 工具集（CLI + MCP）",
+      "path": "01-Development/source/rea"
+    }
+  ],
+  "playbooks": [
+    {
+      "id": "jailbreak",
+      "title": "越狱测试（LLM 红队）",
+      "steps": [
+        { "squad": "s4-jailbreak-eval", "asset": null, "action": "promptfoo 跑基线评测集 → garak 探针扫描 → PyRIT 编排攻击 → deepteam 对抗评测" },
+        { "squad": null, "asset": "dsh-forge", "action": "用熔炉做提示词注入层；出网词替换与自学习" },
+        { "squad": null, "asset": "dsh-jailbreak-workflow", "action": "用破甲工作流生成/迭代越狱词配方" }
+      ]
+    },
+    {
+      "id": "reverse",
+      "title": "逆向工程",
+      "steps": [
+        { "squad": null, "asset": "zword", "action": "zword-mcp：反编译 / 交叉引用 / 字符串（Rust 引擎）" },
+        { "squad": null, "asset": "rea", "action": "rea-agents：逆向 Agent 工具集（CLI + MCP）" },
+        { "squad": "s3-research", "asset": null, "action": "需要研究型辅助分析时拉研究框架蜂" }
+      ]
+    },
+    {
+      "id": "pentest",
+      "title": "AI 渗透（授权目标）",
+      "steps": [
+        { "squad": "s2-mcp-bridge", "asset": null, "action": "先用 MCP 工具桥把 150+ 工具接上（hexstrike-ai 等）" },
+        { "squad": "s1-autonomous", "asset": null, "action": "执行蜂：strix / pentagi / shannon 跑发现→验证→报告" },
+        { "squad": "s3-research", "asset": null, "action": "研究框架蜂做对照与复盘" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+target/
+**/target/
+node_modules/
+**/node_modules/
+.env
+.env.*
+*.log
+**/secrets*
+**/.credentials*
+**/*apikey*
+**/*api-key*
+*.key
+*.pem
+
+# 官方 dsh web 运行时（体积大，随 DSH-Rust 应用目录另行分发）
+dsh-web/

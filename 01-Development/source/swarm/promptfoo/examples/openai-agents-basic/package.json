@@ -1,0 +1,22 @@
+{
+  "name": "@promptfoo/openai-agents-basic-example",
+  "version": "1.0.0",
+  "license": "MIT",
+  "private": true,
+  "description": "D&D adventure game with OpenAI Agents SDK - dungeon master with dice rolling and character management",
+  "type": "module",
+  "scripts": {
+    "eval": "promptfoo eval",
+    "view": "promptfoo view"
+  },
+  "dependencies": {
+    "@openai/agents": "^0.23.0",
+    "promptfoo": "latest",
+    "zod": "^4.3.6"
+  },
+  "overrides": {
+    "@openai/agents-core": {
+      "tar@7.5.22 || 8.0.4 || 8.1.0": "^8.2.3"
+    }
+  }
+}

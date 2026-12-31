@@ -1,0 +1,8 @@
+# dsh-redteam-swarm bundle layer: inserts one loader row for the swarm plugin.
+# Host half mounts /dsh-redteam-swarm HTTP routes on webServer; browser half is loaded
+# by dsh-client-modules from package.json -> dsh.client and adds one sidebar entry.
+- insert:
+    - id: dsh-redteam-swarm
+      name: dsh-redteam-swarm
+      inject: [ webServer ]
+      config: {}

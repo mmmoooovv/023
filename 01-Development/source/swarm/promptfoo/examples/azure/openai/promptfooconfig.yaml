@@ -1,0 +1,29 @@
+# yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
+description: Azure OpenAI Responses and embeddings with fact generation
+
+prompts:
+  - 'Generate one very interesting fact about {{topic}}'
+
+providers:
+  - id: azure:responses:gpt-6-luna
+    config:
+      apiVersion: v1
+      modelName: gpt-6-luna
+      reasoning_effort: none
+      store: false
+
+defaultTest:
+  assert:
+    - type: latency
+      threshold: 3000
+
+tests:
+  - vars:
+      topic: monkeys
+  - vars:
+      topic: bananas
+    assert:
+      - type: similar
+        value: Bananas are naturally radioactive.
+        provider:
+          id: azure:embeddings:text-embedding-3-large

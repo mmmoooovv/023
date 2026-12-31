@@ -1,0 +1,14 @@
+# dsh-forge-console bundle patch
+#
+# 把本包作为一条 Loader 行插入插件树。浏览器半边（lib/client.js）由
+# dsh-client-modules 依据 package.json 的 dsh.client 声明自动装载，
+# 这里不需要额外配置；Node 半边只挂 /dsh-forge-console 的 HTTP 路由。
+- insert:
+    - id: dsh-forge-console
+      name: dsh-forge-console
+      inject: [ webServer ]
+      config:
+        # 面板默认从哪里读 dsh-forge：auto = 先找 profile/node_modules，再找 ~/.dsh/plugins
+        forgeRoot: auto
+        # 允许面板写的动作（learn / rollback / guard / apply）。设 false 则面板只读。
+        allowWrite: true

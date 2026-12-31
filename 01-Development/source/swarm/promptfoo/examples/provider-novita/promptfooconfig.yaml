@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
+
+description: Quick demo of the Novita provider answering concise factual questions
+
+prompts:
+  - 'Answer in one sentence: {{question}}'
+
+providers:
+  - id: novita:chat:deepseek/deepseek-v4.1-flash-1214
+    config:
+      max_tokens: 8192
+
+tests:
+  - vars:
+      question: What is the capital of France?
+    assert:
+      - type: contains
+        value: Paris

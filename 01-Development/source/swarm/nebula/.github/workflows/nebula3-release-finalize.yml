@@ -1,0 +1,214 @@
+name: Create Nebula 3 Linux release draft
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Existing immutable nebula-v3.* release tag
+        required: true
+        type: string
+      preparation_run_id:
+        description: Successful Nebula 3 preparation workflow run ID
+        required: true
+        type: string
+      create_draft:
+        description: Create the complete draft GitHub Release after validation
+        required: true
+        default: true
+        type: boolean
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: nebula3-finalize-${{ inputs.release_tag }}
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    runs-on: ubuntu-22.04
+    outputs:
+      tag: ${{ steps.release.outputs.tag }}
+      version: ${{ steps.release.outputs.version }}
+      prerelease: ${{ steps.release.outputs.prerelease }}
+      commit: ${{ steps.release.outputs.commit }}
+    steps:
+      - name: Require repository admin for release draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_ACTOR: ${{ github.actor }}
+          RELEASE_ACTOR_ID: ${{ github.actor_id }}
+          RELEASE_SENDER_ID: ${{ github.event.sender.id }}
+          RELEASE_SENDER_TYPE: ${{ github.event.sender.type }}
+          RELEASE_TRIGGERING_ACTOR: ${{ github.triggering_actor }}
+          RELEASE_APP_BOT_ID: ${{ vars.NEBULA_RELEASE_APP_BOT_ID }}
+          RELEASE_APP_SLUG: ${{ vars.NEBULA_RELEASE_APP_SLUG }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] &&
+             [[ "$RELEASE_APP_BOT_ID" =~ ^[1-9][0-9]*$ ]] &&
+             [ -n "$RELEASE_APP_SLUG" ] &&
+             [ "$RELEASE_ACTOR_ID" = "$RELEASE_APP_BOT_ID" ] &&
+             [ "$RELEASE_SENDER_ID" = "$RELEASE_APP_BOT_ID" ] &&
+             [ "$RELEASE_SENDER_TYPE" = Bot ] &&
+             [ "$RELEASE_ACTOR" = "${RELEASE_APP_SLUG}[bot]" ]; then
+            if [ "$RELEASE_TRIGGERING_ACTOR" != "$RELEASE_ACTOR" ]; then
+              permission="$(gh api "repos/$GITHUB_REPOSITORY/collaborators/$RELEASE_TRIGGERING_ACTOR/permission" --jq .permission)"
+              test "$permission" = admin || { echo 'Only repository admins may rerun App releases.' >&2; exit 1; }
+            fi
+            echo 'Verified dedicated release App dispatch.'
+            exit 0
+          fi
+          if [ "$RELEASE_TRIGGERING_ACTOR" != "$RELEASE_ACTOR" ]; then
+            permission="$(gh api "repos/$GITHUB_REPOSITORY/collaborators/$RELEASE_TRIGGERING_ACTOR/permission" --jq .permission)"
+            test "$permission" = admin || { echo 'Only repository admins may rerun releases.' >&2; exit 1; }
+          fi
+          permission="$(gh api "repos/$GITHUB_REPOSITORY/collaborators/$RELEASE_ACTOR/permission" --jq .permission)"
+          test "$permission" = admin || { echo 'Only repository admins may draft a release.' >&2; exit 1; }
+      - name: Check out the immutable release tag
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          fetch-depth: 0
+          ref: ${{ inputs.release_tag }}
+      - name: Validate tag and preparation run provenance
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+          PREPARATION_RUN_ID: ${{ inputs.preparation_run_id }}
+        run: |
+          case "$RELEASE_TAG" in
+            nebula-v3.*) ;;
+            *) printf 'invalid Nebula 3 release tag: %s\n' "$RELEASE_TAG" >&2; exit 1 ;;
+          esac
+          case "$PREPARATION_RUN_ID" in
+            *[!0-9]*|'') printf 'invalid preparation run ID\n' >&2; exit 1 ;;
+          esac
+          version="${RELEASE_TAG#nebula-v}"
+          python scripts/nebula3_version.py check --expected "$version"
+          test -s "docs/releases/$version.md"
+          test "$(git tag --points-at HEAD | grep -Fx "$RELEASE_TAG")" = "$RELEASE_TAG"
+          commit="$(git rev-parse HEAD)"
+          run="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$PREPARATION_RUN_ID")"
+          test "$(jq -r .conclusion <<<"$run")" = success
+          test "$(jq -r .path <<<"$run")" = .github/workflows/nebula3-release.yml
+          run_event="$(jq -r .event <<<"$run")"
+          run_head="$(jq -r .head_sha <<<"$run")"
+          case "$run_event" in
+            push)
+              test "$run_head" = "$commit"
+              ;;
+            workflow_dispatch)
+              git merge-base --is-ancestor "$commit" "$run_head"
+              ;;
+            *)
+              printf 'unsupported preparation run event: %s\n' "$run_event" >&2
+              exit 1
+              ;;
+          esac
+          artifacts="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$PREPARATION_RUN_ID/artifacts" --paginate --jq '.artifacts[].name')"
+          grep -Fx nebula3-linux-x64 <<<"$artifacts" >/dev/null
+          grep -Fx "release-core-smoke-$RELEASE_TAG" <<<"$artifacts" >/dev/null
+          provenance="$RUNNER_TEMP/preparation-provenance"
+          gh run download "$PREPARATION_RUN_ID" \
+            --repo "$GITHUB_REPOSITORY" \
+            --name nebula3-linux-x64 \
+            --dir "$provenance"
+          gh run download "$PREPARATION_RUN_ID" \
+            --repo "$GITHUB_REPOSITORY" \
+            --name "release-core-smoke-$RELEASE_TAG" \
+            --dir "$RUNNER_TEMP/preparation-smoke"
+          python scripts/release_core_smoke_receipt.py verify \
+            --receipt "$RUNNER_TEMP/preparation-smoke/release-core-smoke.json" \
+            --tag "$RELEASE_TAG" --commit "$commit" \
+            --deb "$provenance/Nebula-$version-linux-x86_64.deb"
+          appimage="$(find "$provenance" -maxdepth 1 -type f -name '*.AppImage' -print -quit)"
+          test -n "$appimage"
+          extract="$RUNNER_TEMP/preparation-appimage"
+          install -d -m 0755 "$extract"
+          (cd "$extract" && "$appimage" --appimage-extract >/dev/null)
+          core="$extract/squashfs-root/usr/bin/nebula-core"
+          test -x "$core"
+          doctor="$RUNNER_TEMP/preparation-doctor.json"
+          "$core" doctor --data-dir "$RUNNER_TEMP/preparation-doctor-data" --json > "$doctor"
+          test "$(jq -r .commit "$doctor")" = "$commit"
+          test "$(jq -r .version "$doctor")" = "$version"
+          test "$(jq -r .target "$doctor")" = x86_64-unknown-linux-gnu
+          test "$(jq -r .distribution_channel "$doctor")" = direct
+          case "$version" in *-*) prerelease=true ;; *) prerelease=false ;; esac
+          {
+            printf 'tag=%s\n' "$RELEASE_TAG"
+            printf 'version=%s\n' "$version"
+            printf 'prerelease=%s\n' "$prerelease"
+            printf 'commit=%s\n' "$commit"
+          } >> "$GITHUB_OUTPUT"
+
+  draft-release:
+    needs: validate
+    if: inputs.create_draft == true
+    runs-on: ubuntu-22.04
+    environment:
+      name: desktop-release
+      deployment: false
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Check out the validated release notes
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          ref: ${{ needs.validate.outputs.tag }}
+      - name: Download prepared Linux outputs
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: nebula3-linux-x64
+          path: release-assets
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.preparation_run_id }}
+      - name: Verify the complete immutable artifact set
+        env:
+          VERSION: ${{ needs.validate.outputs.version }}
+        run: |
+          required="
+          Nebula-$VERSION-linux-x86_64.deb
+          Nebula-$VERSION-linux-x86_64.AppImage
+          Nebula-$VERSION-linux-x86_64.AppImage.sig
+          "
+          for name in $required; do test -s "release-assets/$name"; done
+          test "$(find release-assets -maxdepth 1 -name 'nebula_client-*.whl' | wc -l)" -eq 1
+          test "$(find release-assets -maxdepth 1 -name 'nebula_client-*.tar.gz' | wc -l)" -eq 1
+          (cd release-assets && sha256sum --check nebula-client-SHA256SUMS)
+          test "$(find release-assets -maxdepth 1 -type f -name '*.cyclonedx.json' | wc -l)" -eq 2
+          test "$(find release-assets -maxdepth 1 -type f -name '*.spdx.json' | wc -l)" -eq 2
+          test "$(find release-assets -maxdepth 1 -type f -name 'SHA256SUMS-*' | wc -l)" -eq 1
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          for path in Path("release-assets").glob("*.cyclonedx.json"):
+              payload = json.loads(path.read_text())
+              assert payload.get("bomFormat") == "CycloneDX", path
+              assert len(payload.get("components", [])) >= 10, path
+          for path in Path("release-assets").glob("*.spdx.json"):
+              payload = json.loads(path.read_text())
+              assert payload.get("spdxVersion") == "SPDX-2.3", path
+              assert len(payload.get("packages", [])) >= 10, path
+          PY
+      - name: Create a manually reviewed draft GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ needs.validate.outputs.tag }}
+          VERSION: ${{ needs.validate.outputs.version }}
+          PRERELEASE: ${{ needs.validate.outputs.prerelease }}
+        run: |
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            printf 'release already exists for %s\n' "$RELEASE_TAG" >&2
+            exit 1
+          fi
+          prerelease_flag=
+          if [ "$PRERELEASE" = true ]; then prerelease_flag=--prerelease; fi
+          gh release create "$RELEASE_TAG" release-assets/* \
+            --verify-tag \
+            --draft \
+            $prerelease_flag \
+            --notes-file "docs/releases/$VERSION.md" \
+            --title "Nebula $VERSION"

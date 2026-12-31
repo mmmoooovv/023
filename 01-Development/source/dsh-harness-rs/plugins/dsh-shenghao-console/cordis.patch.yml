@@ -1,0 +1,10 @@
+# dsh-shenghao-console bundle layer: inserts one loader row for the shenghao console.
+# Host half mounts /dsh-shenghao-console HTTP routes on webServer and starts a Python
+# sidecar that wraps shenghao-pojia's desktop bridge (ui_bridge.WebApi).
+# Browser half adds one independent sidebar entry (生蚝破甲) rendered as an iframe panel.
+- insert:
+    - id: dsh-shenghao-console
+      name: dsh-shenghao-console
+      inject: [ webServer ]
+      config:
+        appRoot: "C:/Users/h2/Desktop/023/01-Development/source/shenghao-pojia"

@@ -1,0 +1,40 @@
+/* BSides SF 2025 - Golden Gate Theme */
+/* Color Palette: Golden Gate orange (#FF6B35), fog gray (#94a3b8), SF blue (#1e3a5f) */
+
+.bsidesPage {
+  --event-surface: 15, 23, 42;
+  --event-overlay-opacity: 0.3;
+  --event-accent: 255, 107, 53;
+  --event-badge-text: #fb923c;
+  --event-highlight: linear-gradient(135deg, #ff6b35 0%, #f97316 100%);
+  --event-icon: #fb923c;
+  --event-button: linear-gradient(135deg, #ff6b35 0%, #f97316 100%);
+  --event-secondary-text: #fb923c;
+  --event-panel: linear-gradient(
+    135deg,
+    rgba(255, 107, 53, 0.08) 0%,
+    rgba(249, 115, 22, 0.08) 100%
+  );
+  background: #0f172a;
+  min-height: 100vh;
+}
+
+/* Sections */
+.recapSection,
+.whySection,
+.ctaSection {
+  padding: 4rem 0;
+}
+
+.recapSection {
+  background: rgba(255, 107, 53, 0.02);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .recapSection,
+  .whySection,
+  .ctaSection {
+    padding: 3rem 0;
+  }
+}

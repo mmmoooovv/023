@@ -1,0 +1,24 @@
+# yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
+description: Microsoft MAI models on Azure AI Foundry (Foundry Models sold by Azure)
+
+# See README.md for deployment and authentication.
+prompts:
+  - '{{prompt}}'
+
+providers:
+  - id: azure:image:mai-image-2-6
+    label: MAI-Image-2.6
+    config:
+      model: MAI-Image-2.6
+
+defaultTest:
+  assert:
+    # Large images may be stored as blob references.
+    - type: regex
+      value: '^(promptfoo://blob/|data:image/)'
+
+tests:
+  - vars:
+      prompt: A photorealistic red cube on a clean white background, studio lighting
+  - vars:
+      prompt: An isometric illustration of a cozy reading nook with warm lighting

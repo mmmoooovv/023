@@ -1,0 +1,110 @@
+[build-system]
+requires = [ "poetry-core>=1.0.0", "numpy", "chromadb>=1.5.9,<2",]
+build-backend = "nebula_build_backend"
+backend-path = [ "build_backend",]
+
+[tool.poetry]
+name = "nebula-ai"
+version = "3.0.0-beta.3"
+description = "Native local-first security testing workbench"
+readme = "README.md"
+authors = [ "David I <david@berylliumsec.com>",]
+license = "BSD"
+homepage = "https://github.com/berylliumsec/nebula"
+keywords = [ "AI", "ethical hacking", "nmap", "zap", "crackmapexec",]
+classifiers = [ "Development Status :: 4 - Beta", "Intended Audience :: Developers", "License :: OSI Approved :: BSD License", "Programming Language :: Python :: 3",]
+include = [
+  "src/nebula/v3/operator_help.md",
+  { path = "src/nebula/v3/product_knowledge.sqlite3.b85", format = [ "wheel", "sdist",] },
+  "src/nebula/v3/diagnostic_guidance.json",
+  "src/nebula/v3/assistant_destinations.json",
+  "src/nebula/v3/runtime-compatibility.json",
+  "src/nebula/v3/report_assets/**/*",
+  { path = "build_backend/nebula_build_backend.py", format = "sdist" },
+  { path = "scripts/build_product_knowledge.py", format = "sdist" },
+  { path = "docs/*.md", format = "sdist" },
+  { path = "docs/design/nebula-settings-assistant.md", format = "sdist" },
+  { path = "ui/src/settingsCatalog.ts", format = "sdist" },
+]
+[[tool.poetry.packages]]
+include = "nebula"
+from = "src"
+
+[tool.poetry.scripts]
+nebula-core = "nebula.v3.cli:main"
+nebula-chat = "nebula.chat_cli:main"
+nebula-browserd = "nebula.v3.browserd:main"
+
+[tool.poetry.dependencies]
+python = ">=3.11,<3.14"
+boto3 = "*"
+websockets = "*"
+fastapi = ">=0.135.3,<1"
+starlette = ">=1.5,<2"
+uvicorn = "*"
+pydantic = "*"
+SQLAlchemy = { version = ">=2.0,<3", extras = ["asyncio"] }
+aiosqlite = ">=0.20,<1"
+psycopg = { version = ">=3.2,<4", extras = ["binary"] }
+alembic = ">=1.14,<2"
+httpx = { version = ">=0.28,<1", extras = ["http2"] }
+typer = ">=0.16,<1"
+prompt-toolkit = ">=3.0.51,<4"
+rich = ">=13,<15"
+langgraph = ">=1.1,<2"
+langgraph-checkpoint-sqlite = ">=3.1.1,<4"
+jsonschema = ">=4.23,<5"
+regex = ">=2024.11.6,<2027"
+PyYAML = ">=6.0.2,<7"
+cryptography = ">=50.0.0,<51"
+packaging = "*"
+semantic-version = "2.10.0"
+pypdf = ">=6.19.0,<7"
+claude-agent-sdk = ">=0.2.118,<0.3"
+jedi = ">=0.19,<1"
+ruff = ">=0.11,<1"
+
+reportlab = ">=5,<6"
+pillow = ">=11,<13"
+keyring = ">=25,<27"
+chromadb = ">=1.5.9,<2"
+playwright = ">=1.58,<2"
+json5 = ">=0.15,<1"
+
+[tool.poetry.extras]
+# Flash Attention is intentionally not installed by the core package.  Local
+# inference is provided by external runtimes (Ollama/vLLM/SGLang/llama.cpp),
+# which keeps the control plane small and avoids compiling GPU extensions at
+# install time.
+
+[tool.poetry.group.dev.dependencies]
+pytest = ">=8.3,<10"
+pyte = ">=0.8.2,<1"
+pytest-cov = ">=6,<8"
+mypy = ">=1.15,<2"
+types-jsonschema = ">=4.23,<5"
+types-PyYAML = ">=6.0,<7"
+types-regex = ">=2024.11,<2027"
+pyinstaller = ">=6.12,<7"
+tomli = ">=2.2,<3"
+build = ">=1.2,<2"
+wheel = ">=0.45,<1"
+setuptools = ">=77,<83"
+pytest-asyncio = ">=1.1,<2"
+
+
+[tool.pytest.ini_options]
+testpaths = [ "tests/v3",]
+addopts = "--import-mode=importlib"
+pythonpath = [ ".", "src" ]
+
+[[tool.mypy.overrides]]
+module = ["reportlab", "reportlab.*"]
+ignore_missing_imports = true
+
+[tool.coverage.run]
+source = [ "src/nebula",]
+
+[tool.coverage.report]
+fail_under = 100
+show_missing = true

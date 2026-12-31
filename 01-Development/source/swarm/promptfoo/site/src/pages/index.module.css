@@ -1,0 +1,1016 @@
+/* ========================================
+   SPACING SYSTEM
+   Standard vertical spacing for all sections
+   ======================================== */
+:root {
+  /* Section spacing - use these for consistent vertical rhythm */
+  --section-spacing-xl: 6rem; /* Default for most sections */
+  --section-spacing-lg: 4rem; /* Mobile default & compact sections */
+  --section-spacing-md: 3rem; /* Smaller sections */
+  --section-spacing-sm: 2rem; /* Tight spacing when needed */
+
+  /* Animation variables for consistent timing */
+  --animation-speed-slow: 0.8s;
+  --animation-speed-medium: 0.5s;
+  --animation-speed-fast: 0.3s;
+  --animation-ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+  --animation-ease-bounce: cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+
+/* Smooth scrolling for the entire page */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Respect user's motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0s !important;
+    animation-fill-mode: none !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  /* Disable specific animations that might be problematic */
+  .walkthroughTabActive {
+    animation: none !important;
+  }
+}
+
+/* Scroll-triggered fade-in animation base */
+@keyframes fadeInUpScroll {
+  from {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Page-level gradient - main background for entire page */
+:global(.homepage-wrapper) {
+  background:
+    /* Main gradient flow - more subtle and less pink */
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0) 0%,
+      rgba(252, 252, 252, 0.4) 20%,
+      rgba(250, 250, 250, 0.6) 40%,
+      rgba(248, 248, 248, 0.8) 60%,
+      rgba(250, 250, 250, 0.6) 80%,
+      rgba(255, 255, 255, 0) 100%
+    ),
+    /* Accent gradients - using darker reds with lower opacity */
+    radial-gradient(ellipse at 25% 20%, rgba(179, 46, 46, 0.06) 0%, transparent 50%),
+    radial-gradient(ellipse at 75% 40%, rgba(203, 52, 52, 0.04) 0%, transparent 45%),
+    radial-gradient(ellipse at 15% 70%, rgba(179, 46, 46, 0.05) 0%, transparent 55%),
+    radial-gradient(ellipse at 85% 85%, rgba(203, 52, 52, 0.03) 0%, transparent 50%),
+    /* Base color */ #ffffff;
+  min-height: 100vh;
+  position: relative;
+  overflow-x: hidden;
+}
+
+[data-theme='dark'] :global(.homepage-wrapper) {
+  background: 
+    /* Main gradient flow for dark theme */
+    linear-gradient(
+      180deg,
+      rgba(16, 25, 28, 0) 0%,
+      rgba(20, 30, 35, 0.4) 20%,
+      rgba(23, 37, 43, 0.6) 40%,
+      rgba(26, 40, 46, 0.8) 60%,
+      rgba(23, 37, 43, 0.6) 80%,
+      rgba(16, 25, 28, 0) 100%
+    ),
+    /* Accent gradients for dark theme - more subtle */
+    radial-gradient(ellipse at 25% 20%, rgba(179, 46, 46, 0.08) 0%, transparent 50%),
+    radial-gradient(ellipse at 75% 40%, rgba(203, 52, 52, 0.06) 0%, transparent 45%),
+    radial-gradient(ellipse at 15% 70%, rgba(179, 46, 46, 0.05) 0%, transparent 55%),
+    radial-gradient(ellipse at 85% 85%, rgba(203, 52, 52, 0.04) 0%, transparent 50%),
+    /* Base dark color */ #10191c;
+}
+
+.heroBanner {
+  padding: 2.25rem 0 5.5rem;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  /* Removed background gradient - using page-level gradient instead */
+  background: transparent;
+  /* Add entrance animation */
+  animation: fadeInUpScroll 0.8s var(--animation-ease-smooth) backwards;
+}
+
+.announcement {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 1rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--pf-red-darker);
+}
+
+.announcement:hover {
+  color: var(--pf-red-darker);
+}
+
+[data-theme='dark'] .announcement {
+  color: var(--pf-red-lighter);
+}
+
+.heroBanner h1 {
+  font-size: clamp(2.25rem, 4.7vw, 3.65rem);
+  text-wrap: balance;
+  margin-bottom: 1.25rem;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  color: var(--ifm-font-color-base);
+  line-height: 1.1;
+  /* Staggered entrance animation */
+  animation: fadeInUpScroll 0.8s var(--animation-ease-smooth) 0.2s backwards;
+}
+
+.heroBanner p {
+  font-size: clamp(1.1rem, 1.75vw, 1.31rem);
+  line-height: 1.5;
+  text-wrap: balance;
+  font-weight: normal;
+  margin-bottom: 2rem;
+  color: var(--pf-dark-base);
+  opacity: 0.9;
+  /* Staggered entrance animation */
+  animation: fadeInUpScroll 0.8s var(--animation-ease-smooth) 0.4s backwards;
+}
+
+[data-theme='dark'] .heroBanner p {
+  color: #e0e0e0;
+  opacity: 0.8;
+}
+
+@media screen and (max-width: 996px) {
+  .heroBanner {
+    padding: 1.5rem 0 1rem;
+  }
+}
+
+.walkthroughContainer {
+  max-width: min(1400px, 95%);
+  margin: 1rem auto 4rem;
+  padding: 3rem 2rem;
+  /* Use subtle white overlay instead of gradient */
+  background: rgba(255, 255, 255, 0.85);
+  border-radius: 24px;
+  box-shadow:
+    0 20px 40px -10px rgba(179, 46, 46, 0.1),
+    0 10px 20px -5px rgba(0, 0, 0, 0.05);
+  backdrop-filter: blur(10px);
+  position: relative;
+  overflow: hidden;
+  animation: fadeInUpScroll 0.8s var(--animation-ease-smooth) backwards;
+}
+
+@media screen and (max-width: 768px) {
+  .walkthroughContainer {
+    margin: 0.5rem auto 2rem;
+    padding: 1.5rem 1rem;
+    border-radius: 16px;
+  }
+}
+
+[data-theme='dark'] .walkthroughContainer {
+  /* Use subtle dark overlay instead of gradient */
+  background: rgba(23, 37, 43, 0.85);
+  box-shadow:
+    0 20px 40px -10px rgba(0, 0, 0, 0.3),
+    0 10px 20px -5px rgba(229, 58, 58, 0.1);
+}
+
+.walkthroughTabs {
+  display: flex;
+  justify-content: center;
+  gap: 0.25rem;
+  margin-bottom: 3rem;
+  flex-wrap: wrap;
+  max-width: 100%;
+  padding: 0.5rem;
+  background: transparent;
+  border-radius: 12px;
+  position: relative;
+}
+
+.walkthroughTab {
+  padding: 0.875rem 1.75rem;
+  border: none;
+  background: transparent;
+  font-size: 1.05rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: normal;
+  text-align: center;
+  border-radius: 8px;
+  position: relative;
+  color: var(--pf-dark-base);
+  opacity: 0.75;
+}
+
+[data-theme='dark'] .walkthroughTab {
+  color: #e0e0e0;
+  opacity: 0.5;
+}
+
+/* Clean bottom indicator line */
+.walkthroughTab::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 0;
+  height: 2px;
+  background: var(--pf-red-base);
+  transform: translateX(-50%);
+  transition: width 0.2s ease;
+  border-radius: 2px;
+}
+
+.walkthroughTab:hover {
+  opacity: 0.85;
+  color: var(--pf-red-darker);
+}
+
+[data-theme='dark'] .walkthroughTab:hover {
+  opacity: 0.75;
+  color: var(--pf-red-light);
+}
+
+.walkthroughTab:hover::after {
+  width: 50%;
+}
+
+.walkthroughTabActive {
+  background: transparent;
+  color: var(--pf-red-darker);
+  font-weight: 500;
+  opacity: 1;
+}
+
+.walkthroughTabActive::after {
+  /* Clean, prominent underline for active state */
+  width: 100%;
+  background: var(--pf-red-base);
+  height: 3px;
+  bottom: 0;
+}
+
+.walkthroughTabActive:hover {
+  opacity: 1;
+  color: var(--pf-red-darker);
+}
+
+[data-theme='dark'] .walkthroughTabActive {
+  color: var(--pf-red-light);
+  opacity: 1;
+}
+
+[data-theme='dark'] .walkthroughTabActive::after {
+  background: var(--pf-red-light);
+}
+
+[data-theme='dark'] .walkthroughTabActive:hover {
+  color: var(--pf-red-light);
+}
+
+.walkthroughContent {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  max-width: 100%;
+  overflow-x: hidden;
+  gap: 3rem;
+}
+
+.walkthroughHeading {
+  font-size: 1.5rem;
+  font-weight: 800;
+  margin-bottom: 1.5rem;
+  color: var(--pf-dark-base);
+  line-height: 1.3;
+}
+
+[data-theme='dark'] .walkthroughHeading {
+  color: #ffffff;
+}
+
+.walkthroughDescription {
+  width: 35%;
+  animation: fadeInUpScroll 0.6s ease-out;
+}
+
+.walkthroughDescription a {
+  color: var(--pf-red-darker);
+}
+
+.walkthroughImage {
+  width: 100%;
+  border-radius: 16px;
+  box-shadow:
+    0 20px 40px -10px rgba(0, 0, 0, 0.15),
+    0 10px 20px -5px rgba(229, 58, 58, 0.1);
+  transition: all var(--animation-speed-medium) var(--animation-ease-smooth);
+  animation: scaleIn 0.6s ease-out;
+  position: relative;
+  cursor: pointer;
+}
+
+.walkthroughImage:hover {
+  transform: scale(1.015);
+}
+
+.walkthroughImageContainer {
+  width: 65%;
+  position: relative;
+}
+
+.codeBox {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 0.5rem;
+  margin: 0.6rem 0 0.9rem;
+  padding: 0.55rem 0.65rem 0.55rem 1rem;
+  background: var(--ifm-color-emphasis-100);
+  border-radius: 9px;
+}
+
+/* Two commands that belong together sit closer than separate steps. */
+.codeBox + .codeBox {
+  margin-top: -0.4rem;
+}
+
+.codeBox code {
+  padding: 0;
+  border: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--ifm-font-color-base);
+  background: transparent;
+  overflow-wrap: anywhere;
+}
+
+.codeBox span {
+  font-size: 13px;
+}
+
+/* The check icon confirms a copy on screen. This keeps the status for screen readers. */
+.codeBox .srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.copyButton {
+  display: grid;
+  place-items: center;
+  background: transparent;
+  color: var(--ifm-color-emphasis-800);
+  width: 38px;
+  height: 38px;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.copyButton:hover {
+  background: var(--ifm-color-emphasis-200);
+}
+
+/* Mobile-specific enhancements for tab active state */
+@media (hover: none) and (pointer: coarse) {
+  .walkthroughTab:active {
+    background: rgba(229, 58, 58, 0.1);
+    transform: scale(0.98);
+  }
+}
+
+@media screen and (max-width: 768px) {
+  .walkthroughContent {
+    flex-direction: column;
+    width: 100%;
+    padding: 0 1rem;
+  }
+
+  .walkthroughDescription,
+  .walkthroughImageContainer {
+    width: 100%;
+    padding: 0;
+    margin-bottom: 1rem;
+  }
+
+  .walkthroughDescription {
+    padding-right: 0;
+    margin-bottom: 1rem;
+  }
+
+  .heroBanner h1 {
+    font-size: clamp(2rem, 8.4vw, 2.55rem);
+    margin: 0 0 1rem;
+    line-height: 1.12;
+  }
+
+  .heroBanner p {
+    font-size: 1.05rem;
+    margin-bottom: 1.4rem;
+    padding: 0;
+  }
+
+  .walkthroughTabActive {
+    /* Clean modern styling on mobile */
+    background: transparent;
+    color: var(--pf-red-darker);
+    font-weight: 500;
+    opacity: 1;
+  }
+
+  .walkthroughImageContainer {
+    width: 100%;
+  }
+
+  .walkthroughTabs {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin-bottom: 1rem;
+  }
+
+  .walkthroughTab {
+    padding: 0.75rem 0.25rem;
+    font-size: 1rem;
+  }
+}
+
+@media screen and (max-width: 600px) {
+  .walkthroughTabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Just above the tablet layout the four tabs need less padding to share one row. */
+@media screen and (min-width: 769px) and (max-width: 820px) {
+  .walkthroughTab {
+    padding-inline: 1.1rem;
+  }
+}
+
+.asSeenOnSection {
+  padding: 4rem 0;
+  background: transparent;
+}
+
+.asSeenOnGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 2rem;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+.asSeenOnCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 2.5rem;
+  border-radius: 16px;
+  background: white;
+  border: 2px solid rgba(229, 58, 58, 0.1);
+  transition: all var(--animation-speed-medium) var(--animation-ease-smooth);
+  text-decoration: none;
+  color: inherit;
+  position: relative;
+  overflow: hidden;
+  animation: fadeInUpScroll 0.6s var(--animation-ease-smooth) backwards;
+}
+
+/* Stagger the AsSeenOn card animations */
+.asSeenOnCard:nth-child(1) {
+  animation-delay: 0.1s;
+}
+
+.asSeenOnCard:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.asSeenOnCard::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(135deg, rgba(229, 58, 58, 0.08) 0%, transparent 50%);
+  opacity: 0;
+  transition: opacity var(--animation-speed-medium) ease;
+}
+
+/* Add animated border on hover */
+.asSeenOnCard::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 20px;
+  padding: 2px;
+  background: linear-gradient(135deg, var(--pf-red-base), var(--pf-red-light), var(--pf-red-base));
+  background-size: 200% 200%;
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity var(--animation-speed-medium) ease;
+}
+
+.asSeenOnCard:hover {
+  transform: translateY(-8px);
+  border-color: rgba(229, 58, 58, 0.3);
+  box-shadow: 0 12px 32px rgba(229, 58, 58, 0.15);
+}
+
+.asSeenOnCard:hover::before {
+  opacity: 1;
+}
+
+.asSeenOnCard:hover::after {
+  opacity: 0.6;
+}
+
+[data-theme='dark'] .asSeenOnCard {
+  background: rgba(46, 60, 70, 0.9);
+  border-color: rgba(229, 58, 58, 0.2);
+}
+
+[data-theme='dark'] .asSeenOnCard:hover {
+  border-color: rgba(229, 58, 58, 0.4);
+  box-shadow: 0 12px 32px rgba(229, 58, 58, 0.2);
+}
+
+.asSeenOnGrid a:hover {
+  text-decoration: none;
+  color: inherit;
+}
+
+.asSeenOnContent {
+  text-align: center;
+}
+
+.asSeenOnContent h3 {
+  min-height: 36px;
+  font-size: 1.25rem;
+  margin-bottom: 0.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+[data-theme='dark'] .asSeenOnContent img {
+  filter: invert(1);
+}
+
+.asSeenOnContent p {
+  font-size: 1rem;
+  color: var(--ifm-color-emphasis-700);
+  margin-bottom: 1rem;
+}
+
+.watchNow {
+  display: inline-flex;
+  align-items: center;
+  color: var(--pf-red-dark);
+  font-weight: 600;
+  transition: all 0.3s ease;
+  position: relative;
+}
+
+.watchNow::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  width: 0;
+  height: 2px;
+  background: var(--pf-red-dark);
+  transition: width 0.3s ease;
+}
+
+.asSeenOnCard:hover .watchNow {
+  color: var(--pf-red-darker);
+}
+
+[data-theme='dark'] .asSeenOnCard .watchNow {
+  color: var(--pf-red-lighter);
+}
+
+.asSeenOnCard:hover .watchNow::after {
+  width: 100%;
+}
+
+[data-theme='dark'] .asSeenOnSection {
+  /* Removed background gradient - using page-level gradient instead */
+  background: transparent;
+}
+
+[data-theme='dark'] .asSeenOnCard {
+  background: var(--ifm-card-background-color);
+}
+
+[data-theme='dark'] .asSeenOnSection h2 {
+  color: white;
+}
+
+@media screen and (max-width: 900px) {
+  .asSeenOnCard {
+    padding: 2rem 1.125rem;
+  }
+}
+
+@media screen and (max-width: 768px) {
+  .asSeenOnSection {
+    padding: var(--section-spacing-md) 0;
+  }
+
+  .asSeenOnGrid {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+}
+
+/* ========================================
+   NEW HOMEPAGE STYLES
+   ======================================== */
+
+/* Hero Section Updates */
+.heroContent {
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
+.heroTitle {
+  font-size: 3.5rem;
+  font-weight: 900;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  margin-bottom: 1.5rem;
+  color: var(--ifm-font-color-base);
+}
+
+.heroSubtitle {
+  font-size: 1.25rem;
+  line-height: 1.6;
+  color: var(--pf-dark-base);
+  opacity: 0.85;
+  margin-bottom: 2.5rem;
+  max-width: 800px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+[data-theme='dark'] .heroSubtitle {
+  color: #e0e0e0;
+  opacity: 0.8;
+}
+
+.startPath {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: min(100%, 258px);
+}
+
+.startPath span {
+  color: var(--ifm-color-emphasis-800);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.heroButtons {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+@media screen and (max-width: 768px) {
+  .heroTitle {
+    font-size: 2.5rem;
+  }
+
+  .heroSubtitle {
+    font-size: 1.125rem;
+    padding: 0 1rem;
+  }
+
+  .heroButtons {
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+  }
+}
+
+/* Section Common Styles */
+.sectionTitle {
+  text-wrap: balance;
+  font-size: 2.75rem;
+  font-weight: 900;
+  text-align: center;
+  margin-bottom: 1.5rem;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--ifm-font-color-base);
+  /* Add subtle text shadow for depth */
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.sectionSubtitle {
+  font-size: 1.25rem;
+  line-height: 1.6;
+  text-align: center;
+  color: var(--pf-dark-base);
+  opacity: 0.85;
+  max-width: 800px;
+  margin: 0 auto 3rem;
+}
+
+[data-theme='dark'] .sectionSubtitle {
+  color: #e0e0e0;
+}
+
+@media screen and (max-width: 768px) {
+  .sectionTitle {
+    font-size: 2rem;
+  }
+
+  .sectionSubtitle {
+    font-size: 1.125rem;
+  }
+}
+
+/* Walkthrough Section */
+.walkthroughSection {
+  padding: 0 0 4rem;
+  background: transparent;
+  position: relative;
+  scroll-margin-top: calc(var(--ifm-navbar-height) + 1.75rem);
+}
+
+/* Add subtle fade-in from bridge section */
+.walkthroughSection::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 1px;
+  height: 0;
+  background: linear-gradient(180deg, var(--pf-red-base), transparent);
+  opacity: 0;
+}
+
+@media screen and (max-width: 768px) {
+  .walkthroughSection {
+    padding: 0;
+  }
+
+  .walkthroughSection :global(.container) {
+    padding: 0;
+  }
+
+  /* The container has no padding here, so keep the heading off the screen edges. */
+  .walkthroughSection .sectionTitle {
+    padding-inline: 1rem;
+  }
+}
+
+.startSection {
+  padding: 3.5rem 0;
+}
+
+/* The example is the fallback for the agent path above it, so the two read as one block. */
+.startSection + .startSection {
+  padding-top: 0;
+}
+
+.startSection h2 {
+  scroll-margin-top: calc(var(--ifm-navbar-height) + 1.75rem);
+}
+
+/* The start buttons move focus to these headings. They are not controls, so they show no ring. */
+.startSection h2:focus {
+  outline: none;
+}
+
+.fallbackTitle {
+  text-wrap: balance;
+  margin-bottom: 0.75rem;
+  font-size: 1.75rem;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  text-align: center;
+}
+
+.startSection .sectionSubtitle {
+  text-wrap: balance;
+  margin-bottom: 2rem;
+}
+
+.startPanel {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  max-width: 1080px;
+  margin: auto;
+  background: var(--ifm-background-surface-color);
+  border: 1px solid var(--ifm-color-emphasis-200);
+  border-radius: 16px;
+}
+
+.startPanel > div {
+  padding: clamp(18px, 2.85vw, 36px);
+}
+
+.startPanel > div + div {
+  border-left: 1px solid var(--ifm-color-emphasis-200);
+}
+
+.startPanel p {
+  font-size: 0.92rem;
+  margin: 0;
+  color: var(--ifm-color-emphasis-800);
+}
+
+.startPanel p + p {
+  margin-top: 0.8rem;
+}
+
+.startPanel table {
+  display: table;
+  width: 100%;
+  font-size: clamp(13px, 4vw, 15px);
+  text-align: left;
+}
+
+.startPanel table :is(th, td) {
+  padding: 0.55rem 0.4rem;
+  border: none;
+}
+
+.startPanel table tr {
+  border-color: var(--ifm-color-emphasis-200);
+  background: transparent;
+}
+
+.startPanel tbody th {
+  font-weight: 500;
+}
+
+.startPanel td {
+  color: #146740;
+  font-weight: 700;
+}
+
+[data-theme='dark'] .startPanel td:not(.failed) {
+  color: #7ee2ac;
+}
+
+.startPanel .failed {
+  color: var(--pf-red-darker);
+}
+
+/* Up to 1100px a column is too narrow for the longest commands and the results table's headers. */
+@media (max-width: 1100px) {
+  .startPanel {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 580px;
+  }
+
+  .startPanel > div + div {
+    border-left: none;
+    border-top: 1px solid var(--ifm-color-emphasis-200);
+  }
+}
+
+/* Community Section */
+.communitySection {
+  padding: 2.5rem 0;
+}
+
+.communityLinks {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.75rem 2rem;
+  font-weight: 600;
+}
+
+@media screen and (max-width: 768px) {
+  .communityLinks {
+    flex-direction: column;
+    align-items: center;
+  }
+}
+
+/* Final CTA */
+.finalCTA {
+  padding: 2.5rem 0 4rem;
+  text-align: center;
+}
+
+.finalCTAButtons {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 1.25rem;
+}
+
+@media screen and (max-width: 768px) {
+  .finalCTAButtons {
+    flex-direction: column;
+    align-items: center;
+  }
+}
+
+@media (max-width: 360px) {
+  .asSeenOnContent h3 {
+    flex-direction: column;
+  }
+
+  .heroButtons :global(.button),
+  .finalCTAButtons :global(.button) {
+    padding-inline: 1.1rem;
+  }
+}
+
+/* Hosted access is a footnote to the start buttons, so it reads as a link. */
+.hostedAccess {
+  width: 100%;
+  font-size: 0.9rem;
+  color: var(--ifm-color-emphasis-800);
+  text-wrap: balance;
+}
+
+.hostedAccess button {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--pf-red-darker);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+@media (min-width: 810px) {
+  .heroSubtitle span {
+    display: block;
+  }
+}
+
+.startSection a,
+.communitySection a,
+.finalCTA a:not(:global(.button)) {
+  color: var(--pf-red-darker);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+[data-theme='dark'] .walkthroughDescription,
+[data-theme='dark'] .startSection,
+[data-theme='dark'] .communitySection,
+[data-theme='dark'] .finalCTA,
+[data-theme='dark'] .hostedAccess {
+  --pf-red-darker: var(--pf-red-lighter);
+}

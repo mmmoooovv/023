@@ -1,0 +1,66 @@
+# azure/openai (Azure OpenAI)
+
+This example uses the Azure OpenAI Responses API for text and image prompts. The text eval also checks similarity using a separate embedding deployment.
+
+You can run this example with:
+
+```bash
+npx promptfoo@latest init --example azure/openai
+cd azure/openai
+```
+
+## Environment Variables
+
+This example requires the following environment variables:
+
+- `AZURE_API_HOST` - Your resource hostname, such as `your-org.openai.azure.com`
+- `AZURE_API_KEY` or `AZURE_OPENAI_API_KEY` - Your Azure OpenAI API key
+
+You can set these in a `.env` file or directly in your environment.
+
+## Prerequisites
+
+1. An Azure account with access to Azure OpenAI Service
+2. A GPT-6 Luna deployment for both text and vision. The text example also uses a text-embedding-3-large deployment.
+3. Your Azure OpenAI endpoint URL
+
+## Setup Instructions
+
+1. Set the environment variables above.
+2. Replace the names after `azure:responses:` and `azure:embeddings:` with your Azure deployment names. Set `modelName` to the underlying model if you choose a different text or vision model. Remove `reasoning_effort` if that model does not support `none`.
+
+## Available Examples
+
+### Basic Text Generation
+
+```bash
+npx promptfoo@latest eval
+# or
+npx promptfoo@latest eval -c promptfooconfig.yaml
+```
+
+### Vision Models
+
+```bash
+npx promptfoo@latest eval -c promptfooconfig.vision.yaml
+```
+
+The vision eval loads a local image. You can set the `image_url` variable using any of these formats.
+
+- **URL**: Direct link to an image on the web
+- **Local file**: Using `file://` paths (automatically converted to base64)
+- **Base64**: Pre-encoded image data URI
+
+## Troubleshooting
+
+If you get a 401 error:
+
+- Ensure your `AZURE_API_KEY` is set correctly
+- Verify your endpoint URL is correct (no https://)
+- Check that your deployment supports the requested capabilities
+
+## Additional Resources
+
+- [Azure OpenAI Provider Documentation](https://promptfoo.dev/docs/providers/azure/)
+- [Azure OpenAI Service Documentation](https://learn.microsoft.com/en-us/azure/ai-services/openai/)
+- [Azure OpenAI Vision Documentation](https://learn.microsoft.com/en-us/azure/ai-services/openai/how-to/gpt-with-vision)

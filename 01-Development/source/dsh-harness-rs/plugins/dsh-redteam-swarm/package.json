@@ -1,0 +1,37 @@
+{
+  "name": "dsh-redteam-swarm",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "023 红队蜂群：越狱测试 / 逆向工程 / AI 渗透项目的 4 小队分组与任务分配面板",
+  "main": "index.js",
+  "icon": "./icon.svg",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./icon": "./icon.svg",
+    "./manifest": "./swarm.manifest.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "icon.svg",
+    "swarm.manifest.json",
+    "README.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true
+    }
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "^4.0.1"
+  },
+  "license": "MIT"
+}

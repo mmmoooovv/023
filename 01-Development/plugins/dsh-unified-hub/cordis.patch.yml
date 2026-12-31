@@ -1,0 +1,9 @@
+# dsh-unified-hub bundle layer: inserts one loader row for the unified plugin.
+# Host half mounts /dsh-unified-hub HTTP routes on webServer; browser half is loaded
+# by dsh-client-modules from package.json -> dsh.client and merges sidebar entries.
+- insert:
+    - id: dsh-unified-hub
+      name: dsh-unified-hub
+      inject: [ webServer ]
+      config:
+        probeTimeoutMs: 4500

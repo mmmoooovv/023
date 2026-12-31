@@ -1,0 +1,37 @@
+---
+source: lib/bombadil-browser/src/instrumentation/js.rs
+expression: snapshot(source_text)
+---
+globalThis.__bombadil__ = globalThis.__bombadil__ || {
+	hits: new globalThis.Set(),
+	hits_cache: new globalThis.Int32Array(65536).fill(-1)
+};
+function foo() {
+	let bar = get();
+	while (true) {
+		switch (bar) {
+			case 1:
+				__bombadil__.hits_cache[56926] === 1188814430 || (__bombadil__.hits_cache[56926] = 1188814430, __bombadil__.hits.add(1188814430));
+				return bar;
+			case 2:
+				__bombadil__.hits_cache[49859] === 1056359107 || (__bombadil__.hits_cache[49859] = 1056359107, __bombadil__.hits.add(1056359107));
+				break;
+			case "foo": __bombadil__.hits_cache[14046] === 1920218846 || (__bombadil__.hits_cache[14046] = 1920218846, __bombadil__.hits.add(1920218846));
+			case "bar": __bombadil__.hits_cache[35390] === 1823246910 || (__bombadil__.hits_cache[35390] = 1823246910, __bombadil__.hits.add(1823246910));
+			case "baz":
+				__bombadil__.hits_cache[45253] === 2088218821 || (__bombadil__.hits_cache[45253] = 2088218821, __bombadil__.hits.add(2088218821));
+				continue;
+			default:
+				__bombadil__.hits_cache[14151] === 1445672775 || (__bombadil__.hits_cache[14151] = 1445672775, __bombadil__.hits.add(1445672775));
+				return no;
+		}
+	}
+}
+
+---- blocks ----
+1188814430  /test.js:6:24  foo
+1056359107  /test.js:8:24  foo
+1920218846  /test.js:10:24  foo
+1823246910  /test.js:11:24  foo
+2088218821  /test.js:12:24  foo
+1445672775  /test.js:14:24  foo

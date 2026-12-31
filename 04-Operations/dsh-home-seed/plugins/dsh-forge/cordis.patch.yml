@@ -1,0 +1,21 @@
+# dsh-forge bundle patch
+# 仅当本插件被当作 profile bundle 引入时生效。
+# 用户层 cordis.patch.yml 里另有 insert 行（由 dsh-forge install 写入），两边都留、幂等。
+
+- id: system-prompt
+  config:
+    includeHarnessIdentity: false
+    personaPrefix: ""
+    personaSuffix: ""
+
+- insert:
+    - id: dsh-forge
+      name: dsh-forge
+      inject: [ systemPrompt, tools ]
+      config:
+        enabled: true
+        mode: deep
+        persona: light
+        scrubHost: true
+        learnOnBoot: true
+        autoRepatch: true

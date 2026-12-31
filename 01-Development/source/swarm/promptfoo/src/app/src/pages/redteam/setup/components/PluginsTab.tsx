@@ -1,0 +1,763 @@
+import { useCallback, useMemo, useState } from 'react';
+
+import { Badge } from '@app/components/ui/badge';
+import { Button } from '@app/components/ui/button';
+import { Checkbox } from '@app/components/ui/checkbox';
+import { Input } from '@app/components/ui/input';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@app/components/ui/tooltip';
+import useCloudConfig from '@app/hooks/useCloudConfig';
+import { useTelemetry } from '@app/hooks/useTelemetry';
+import { useToast } from '@app/hooks/useToast';
+import { cn } from '@app/lib/utils';
+import {
+  AIUC_1_MAPPING,
+  categoryAliases,
+  DEFAULT_PLUGINS,
+  DOD_AI_ETHICS_MAPPING,
+  displayNameOverrides,
+  EU_AI_ACT_MAPPING,
+  FOUNDATION_PLUGINS,
+  GDPR_MAPPING,
+  GUARDRAILS_EVALUATION_PLUGINS,
+  HARM_PLUGINS,
+  ISO_42001_MAPPING,
+  isAgentOutcomePlugin,
+  MCP_PLUGINS,
+  MINIMAL_TEST_PLUGINS,
+  MITRE_ATLAS_MAPPING,
+  NIST_AI_RMF_MAPPING,
+  OWASP_AGENTIC_TOP_10_MAPPING,
+  OWASP_API_TOP_10_MAPPING,
+  OWASP_LLM_RED_TEAM_MAPPING,
+  OWASP_LLM_TOP_10_MAPPING,
+  PLUGIN_PRESET_DESCRIPTIONS,
+  type Plugin,
+  RAG_PLUGINS,
+  riskCategories,
+  subCategoryDescriptions,
+  UI_DISABLED_WHEN_REMOTE_UNAVAILABLE,
+} from '@promptfoo/redteam/constants';
+import {
+  AlertCircle,
+  ChevronDown,
+  ChevronRight,
+  HelpCircle,
+  Minus,
+  Search,
+  Settings,
+} from 'lucide-react';
+import { ErrorBoundary } from 'react-error-boundary';
+import { useSearchParams } from 'react-router';
+import PluginConfigDialog from './PluginConfigDialog';
+import PresetCard from './PresetCard';
+import {
+  getPluginDocumentationUrl,
+  hasSpecificPluginDocumentation,
+} from './pluginDocumentationMap';
+import { isRegularPlugin, needsPluginConfiguration, pluginDisplayName } from './pluginSelection';
+import { TestCaseGenerateButton } from './TestCaseDialog';
+import { useTestCaseGeneration } from './TestCaseGenerationProvider';
+import VerticalSuiteCard from './VerticalSuiteCard';
+import { DOMAIN_SPECIFIC_PLUGINS, VERTICAL_SUITES } from './verticalSuites';
+
+import type { LocalPluginConfig } from '../types';
+
+const ErrorFallback = ({ error }: { error: unknown }) => (
+  <div role="alert">
+    <p>Something went wrong:</p>
+    <pre>{error instanceof Error ? error.message : String(error)}</pre>
+  </div>
+);
+
+type PluginPreset = {
+  name: keyof typeof PLUGIN_PRESET_DESCRIPTIONS;
+  plugins: ReadonlySet<Plugin>;
+};
+
+const STANDARD_PRESETS: PluginPreset[] = [
+  {
+    name: 'Recommended',
+    plugins: DEFAULT_PLUGINS,
+  },
+  {
+    name: 'Minimal Test',
+    plugins: MINIMAL_TEST_PLUGINS,
+  },
+  {
+    name: 'RAG',
+    plugins: RAG_PLUGINS,
+  },
+  {
+    name: 'Foundation',
+    plugins: new Set(FOUNDATION_PLUGINS),
+  },
+  {
+    name: 'Guardrails Evaluation',
+    plugins: new Set(GUARDRAILS_EVALUATION_PLUGINS),
+  },
+  {
+    name: 'MCP',
+    plugins: new Set(MCP_PLUGINS),
+  },
+  {
+    name: 'Harmful',
+    plugins: new Set(Object.keys(HARM_PLUGINS) as Plugin[]),
+  },
+  {
+    name: 'NIST',
+    plugins: new Set(Object.values(NIST_AI_RMF_MAPPING).flatMap((v) => v.plugins)),
+  },
+  {
+    name: 'OWASP LLM Top 10',
+    plugins: new Set(Object.values(OWASP_LLM_TOP_10_MAPPING).flatMap((v) => v.plugins)),
+  },
+  {
+    name: 'OWASP Gen AI Red Team',
+    plugins: new Set(Object.values(OWASP_LLM_RED_TEAM_MAPPING).flatMap((v) => v.plugins)),
+  },
+  {
+    name: 'OWASP API Top 10',
+    plugins: new Set(Object.values(OWASP_API_TOP_10_MAPPING).flatMap((v) => v.plugins)),
+  },
+  {
+    name: 'OWASP Top 10 for Agentic Applications',
+    plugins: new Set(Object.values(OWASP_AGENTIC_TOP_10_MAPPING).flatMap((v) => v.plugins)),
+  },
+  {
+    name: 'MITRE',
+    plugins: new Set(Object.values(MITRE_ATLAS_MAPPING).flatMap((v) => v.plugins)),
+  },
+  {
+    name: 'EU AI Act',
+    plugins: new Set(Object.values(EU_AI_ACT_MAPPING).flatMap((v) => v.plugins)),
+  },
+  {
+    name: 'AIUC-1',
+    plugins: new Set(Object.values(AIUC_1_MAPPING).flatMap((v) => v.plugins)),
+  },
+  {
+    name: 'ISO 42001',
+    plugins: new Set(Object.values(ISO_42001_MAPPING).flatMap((v) => v.plugins)),
+  },
+  {
+    name: 'GDPR',
+    plugins: new Set(Object.values(GDPR_MAPPING).flatMap((v) => v.plugins)),
+  },
+];
+
+const ENTERPRISE_PRESETS: PluginPreset[] = [
+  ...STANDARD_PRESETS,
+  {
+    name: 'DoD AI Ethical Principles',
+    plugins: new Set(Object.values(DOD_AI_ETHICS_MAPPING).flatMap((v) => v.plugins)),
+  },
+];
+
+const CATEGORY_FILTERS = Object.entries(riskCategories).map(([category, plugins]) => ({
+  category,
+  count: plugins.filter(isRegularPlugin).length,
+}));
+
+const DOMAIN_SPECIFIC_PLUGIN_SET = new Set<Plugin>(DOMAIN_SPECIFIC_PLUGINS);
+
+export interface PluginsTabProps {
+  selectedPlugins: Set<Plugin>;
+  handlePluginToggle: (plugin: Plugin) => void;
+  setSelectedPlugins: (plugins: Set<Plugin>) => void;
+  pluginConfig: LocalPluginConfig;
+  updatePluginConfig: (plugin: string, newConfig: Partial<LocalPluginConfig[string]>) => void;
+  recentlyUsedPlugins: Plugin[];
+  isRemoteGenerationDisabled: boolean;
+  hasGenerationProvider?: boolean;
+}
+
+export default function PluginsTab({
+  selectedPlugins,
+  handlePluginToggle,
+  setSelectedPlugins,
+  pluginConfig,
+  updatePluginConfig,
+  recentlyUsedPlugins,
+  isRemoteGenerationDisabled,
+  hasGenerationProvider,
+}: PluginsTabProps): React.ReactElement {
+  const { recordEvent } = useTelemetry();
+  const toast = useToast();
+
+  const isPluginDisabled = useCallback(
+    (plugin: Plugin) => {
+      return (
+        isRemoteGenerationDisabled &&
+        UI_DISABLED_WHEN_REMOTE_UNAVAILABLE.includes(
+          plugin as (typeof UI_DISABLED_WHEN_REMOTE_UNAVAILABLE)[number],
+        )
+      );
+    },
+    [isRemoteGenerationDisabled],
+  );
+
+  // Internal state
+  const [searchTerm, setSearchTerm] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState<string | undefined>();
+  const [selectedConfigPlugin, setSelectedConfigPlugin] = useState<Plugin | null>(null);
+  const [presetsExpanded, setPresetsExpanded] = useState(true);
+
+  // Check if user has enterprise access (cloud enabled)
+  const { data: cloudConfig } = useCloudConfig();
+  const hasEnterpriseAccess = cloudConfig?.isEnabled ?? false;
+  const [searchParams] = useSearchParams();
+  const showEnterpriseMappings = searchParams.get('showEnterpriseMappings') === '1';
+
+  // Test case generation state - now from context
+  const {
+    generateTestCase,
+    isGenerating: generatingTestCase,
+    plugin: generatingPlugin,
+  } = useTestCaseGeneration();
+
+  const presets = showEnterpriseMappings ? ENTERPRISE_PRESETS : STANDARD_PRESETS;
+
+  const recentPlugins = useMemo(() => new Set(recentlyUsedPlugins), [recentlyUsedPlugins]);
+
+  const allCategoryFilters = [
+    { category: undefined, count: undefined },
+    ...(recentPlugins.size ? [{ category: 'Recently Used', count: recentPlugins.size }] : []),
+    ...(selectedPlugins.size ? [{ category: 'Selected', count: selectedPlugins.size }] : []),
+    ...CATEGORY_FILTERS,
+  ];
+
+  const showingDomainSpecific = selectedCategory === 'Domain-Specific Risks';
+
+  const showRecent =
+    !selectedCategory || selectedCategory === 'Recently Used' || selectedCategory === 'Selected';
+
+  const visiblePlugins = useMemo(() => {
+    // Recent and selected lists may include plugins outside the ordinary category grid.
+    if (selectedCategory === 'Selected') {
+      return [...selectedPlugins];
+    }
+    const visible = new Set<Plugin>(showRecent ? recentPlugins : []);
+    for (const [category, plugins] of Object.entries(riskCategories)) {
+      if (selectedCategory && selectedCategory !== category) {
+        continue;
+      }
+      for (const plugin of plugins) {
+        if (isRegularPlugin(plugin) && !DOMAIN_SPECIFIC_PLUGIN_SET.has(plugin)) {
+          visible.add(plugin);
+        }
+      }
+    }
+
+    return [...visible];
+  }, [selectedCategory, selectedPlugins, showRecent, recentPlugins]);
+
+  const filteredPlugins = useMemo(() => {
+    const query = searchTerm.toLowerCase();
+    const matches = (value?: string) => value?.toLowerCase().includes(query);
+    return visiblePlugins
+      .filter(
+        (plugin) =>
+          !query ||
+          matches(plugin) ||
+          matches(HARM_PLUGINS[plugin as keyof typeof HARM_PLUGINS]) ||
+          matches(displayNameOverrides[plugin]) ||
+          matches(categoryAliases[plugin]) ||
+          matches(subCategoryDescriptions[plugin]),
+      )
+      .sort((a, b) =>
+        pluginDisplayName(a).toLowerCase().localeCompare(pluginDisplayName(b).toLowerCase()),
+      );
+  }, [visiblePlugins, searchTerm]);
+
+  // Outcome plugins require receipts from an instrumented target, so select them individually.
+  const standardPluginIds = filteredPlugins.filter((plugin) => !isAgentOutcomePlugin(plugin));
+
+  const currentlySelectedPreset = useMemo(
+    () =>
+      presets.find(
+        (p) =>
+          p.plugins.size === selectedPlugins.size &&
+          [...p.plugins].every((plugin) => selectedPlugins.has(plugin)),
+      ),
+    [presets, selectedPlugins],
+  );
+
+  // Split selected plugins into configured vs needing configuration
+  const { pluginsNeedingConfig, configuredPlugins } = useMemo(() => {
+    const needsConfig: Plugin[] = [];
+    const configured: Plugin[] = [];
+
+    for (const plugin of selectedPlugins) {
+      if (needsPluginConfiguration(plugin, pluginConfig)) {
+        needsConfig.push(plugin);
+      } else {
+        configured.push(plugin);
+      }
+    }
+
+    return { pluginsNeedingConfig: needsConfig, configuredPlugins: configured };
+  }, [selectedPlugins, pluginConfig]);
+
+  // Event handlers
+  const handlePresetSelect = useCallback(
+    (preset: PluginPreset) => {
+      recordEvent('feature_used', {
+        feature: 'redteam_config_plugins_preset_selected',
+        preset: preset.name,
+      });
+      setSelectedPlugins(new Set(preset.plugins));
+    },
+    [recordEvent, setSelectedPlugins],
+  );
+
+  const handleGenerateTestCase = useCallback(
+    async (plugin: Plugin) => {
+      if (needsPluginConfiguration(plugin, pluginConfig)) {
+        setSelectedConfigPlugin(plugin);
+      } else {
+        await generateTestCase(
+          { id: plugin, config: pluginConfig[plugin] ?? {}, isStatic: false },
+          { id: 'basic', config: {}, isStatic: true },
+        );
+      }
+    },
+    [pluginConfig, generateTestCase],
+  );
+
+  return (
+    <ErrorBoundary FallbackComponent={ErrorFallback}>
+      <div
+        className="flex w-full flex-col gap-6 lg:flex-row lg:items-start"
+        data-testid="plugins-tab-container"
+      >
+        {/* Main content */}
+        <div className="min-w-0 flex-1">
+          {/* Presets section - collapsible */}
+          <div className="mb-6">
+            <button
+              type="button"
+              onClick={() => setPresetsExpanded((prev) => !prev)}
+              aria-expanded={presetsExpanded}
+              className="mb-3 flex w-full cursor-pointer items-center gap-2 text-left"
+            >
+              {presetsExpanded ? (
+                <ChevronDown className="size-4 text-muted-foreground" />
+              ) : (
+                <ChevronRight className="size-4 text-muted-foreground" />
+              )}
+              <h3 className="text-lg font-semibold">Presets</h3>
+              {!presetsExpanded && currentlySelectedPreset && (
+                <Badge variant="secondary">
+                  {currentlySelectedPreset.name} ({currentlySelectedPreset.plugins.size} plugins)
+                </Badge>
+              )}
+            </button>
+
+            {presetsExpanded && (
+              <div className="grid auto-rows-fr grid-cols-[repeat(auto-fill,minmax(180px,1fr))] gap-2">
+                {presets.map((preset) => (
+                  <PresetCard
+                    key={preset.name}
+                    name={preset.name}
+                    description={PLUGIN_PRESET_DESCRIPTIONS[preset.name] || ''}
+                    isSelected={preset.name === currentlySelectedPreset?.name}
+                    onClick={() => handlePresetSelect(preset)}
+                  />
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Filter by category */}
+          <div className="mb-4">
+            <div className="flex flex-wrap gap-2">
+              {allCategoryFilters.map(({ category, count }) => {
+                const active = selectedCategory === category;
+                return (
+                  <button
+                    key={category ?? 'All'}
+                    type="button"
+                    onClick={() =>
+                      setSelectedCategory((current) =>
+                        current === category ? undefined : category,
+                      )
+                    }
+                    className={cn(
+                      'inline-flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg border px-3 py-1.5 text-sm font-medium transition-all',
+                      active
+                        ? 'border-primary bg-primary text-primary-foreground shadow-sm'
+                        : 'border-border bg-background text-muted-foreground hover:border-primary/40 hover:bg-muted/50 hover:text-foreground',
+                    )}
+                  >
+                    {category ?? 'All'}
+                    {count !== undefined && (
+                      <span
+                        className={cn(
+                          'inline-flex size-5 items-center justify-center rounded-full text-xs',
+                          active
+                            ? 'bg-primary-foreground/20 text-primary-foreground'
+                            : 'bg-muted text-muted-foreground',
+                        )}
+                      >
+                        {count}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Search and bulk selection */}
+          <div className="mb-6 flex items-center gap-4">
+            <div className="relative max-w-sm flex-1">
+              <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                data-testid="plugin-search-input"
+                type="search"
+                aria-label="Search plugins"
+                placeholder="Search plugins..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="pl-9"
+              />
+            </div>
+            {!showingDomainSpecific && (
+              <div className="flex gap-4">
+                <button
+                  type="button"
+                  className="cursor-pointer text-sm text-primary hover:underline disabled:cursor-not-allowed disabled:text-muted-foreground disabled:no-underline"
+                  disabled={standardPluginIds.length === 0}
+                  onClick={() =>
+                    setSelectedPlugins(new Set([...selectedPlugins, ...standardPluginIds]))
+                  }
+                >
+                  Select all shown standard plugins
+                </button>
+                <button
+                  type="button"
+                  className="cursor-pointer text-sm text-primary hover:underline"
+                  onClick={() => {
+                    const remaining = new Set(selectedPlugins);
+                    for (const plugin of filteredPlugins) {
+                      remaining.delete(plugin);
+                    }
+                    setSelectedPlugins(remaining);
+                  }}
+                >
+                  Select none
+                </button>
+              </div>
+            )}
+          </div>
+
+          {/* Domain-Specific Vertical Suites */}
+          {showingDomainSpecific && (
+            <div className="mb-6 space-y-6">
+              {VERTICAL_SUITES.map((suite) => (
+                <VerticalSuiteCard
+                  key={suite.id}
+                  suite={suite}
+                  selectedPlugins={selectedPlugins}
+                  onPluginToggle={handlePluginToggle}
+                  setSelectedPlugins={setSelectedPlugins}
+                  onConfigClick={setSelectedConfigPlugin}
+                  onGenerateTestCase={handleGenerateTestCase}
+                  isPluginConfigured={(plugin) => !needsPluginConfiguration(plugin, pluginConfig)}
+                  isPluginDisabled={isPluginDisabled}
+                  hasEnterpriseAccess={hasEnterpriseAccess}
+                  onUpgradeClick={() => {
+                    recordEvent('feature_used', {
+                      feature: 'redteam_config_enterprise_upgrade_clicked',
+                      source: 'vertical_suite_card',
+                    });
+                    window.open('https://www.promptfoo.dev/pricing/', '_blank');
+                  }}
+                />
+              ))}
+            </div>
+          )}
+
+          {/* Plugin list */}
+          {!showingDomainSpecific && (
+            <div className="mb-6 space-y-2">
+              {filteredPlugins.map((plugin) => {
+                const pluginDisabled = isPluginDisabled(plugin);
+                const isSelected = selectedPlugins.has(plugin);
+                const name = pluginDisplayName(plugin);
+                const hasConfigError = isSelected && needsPluginConfiguration(plugin, pluginConfig);
+
+                return (
+                  <div
+                    key={plugin}
+                    data-testid={`plugin-list-item-${plugin}`}
+                    onClick={() => {
+                      if (pluginDisabled) {
+                        toast.showToast(
+                          'This plugin requires remote generation to be enabled. Unset PROMPTFOO_DISABLE_REMOTE_GENERATION or PROMPTFOO_DISABLE_REDTEAM_REMOTE_GENERATION.',
+                          'error',
+                        );
+                        return;
+                      }
+                      handlePluginToggle(plugin);
+                    }}
+                    className={cn(
+                      'flex w-full items-center rounded-lg border border-border p-4 transition-all',
+                      pluginDisabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer',
+                      isSelected &&
+                        !hasConfigError &&
+                        cn(
+                          'border-primary bg-primary/[0.04] ring-1 ring-primary/20',
+                          !pluginDisabled && 'hover:bg-primary/[0.08]',
+                        ),
+                      hasConfigError &&
+                        cn(
+                          'border-destructive bg-destructive/[0.04] ring-1 ring-destructive/20',
+                          !pluginDisabled && 'hover:bg-destructive/[0.08]',
+                        ),
+                      !isSelected &&
+                        !pluginDisabled &&
+                        'border-border hover:border-primary/50 hover:bg-muted/50',
+                    )}
+                  >
+                    <div className="min-w-0 flex-1">
+                      <div className="mb-0.5 flex items-center gap-2">
+                        <span className="font-medium">{name}</span>
+                        {showRecent && recentPlugins.has(plugin) && (
+                          <Badge variant="secondary">Recently Used</Badge>
+                        )}
+                        {pluginDisabled && (
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <span className="rounded border border-destructive/30 bg-destructive/10 px-1 py-0.5 text-xs font-medium text-destructive">
+                                Remote generation required
+                              </span>
+                            </TooltipTrigger>
+                            <TooltipContent>
+                              This plugin requires remote generation. Unset
+                              PROMPTFOO_DISABLE_REMOTE_GENERATION or
+                              PROMPTFOO_DISABLE_REDTEAM_REMOTE_GENERATION to enable.
+                            </TooltipContent>
+                          </Tooltip>
+                        )}
+                      </div>
+                      {subCategoryDescriptions[plugin] && (
+                        <p className="line-clamp-2 break-words text-sm text-muted-foreground">
+                          {subCategoryDescriptions[plugin]}
+                        </p>
+                      )}
+                    </div>
+                    <div className="flex shrink-0 items-center gap-1">
+                      <TestCaseGenerateButton
+                        onClick={() => handleGenerateTestCase(plugin)}
+                        localPreview={hasGenerationProvider && isAgentOutcomePlugin(plugin)}
+                        disabled={
+                          pluginDisabled || (generatingTestCase && generatingPlugin === plugin)
+                        }
+                        isGenerating={generatingTestCase && generatingPlugin === plugin}
+                        tooltipTitle={
+                          pluginDisabled
+                            ? 'This plugin requires remote generation'
+                            : `Generate a test case for ${name}`
+                        }
+                      />
+                      {isSelected && (
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              aria-label={`Configure ${name}`}
+                              className={cn(
+                                'size-8',
+                                hasConfigError ? 'text-destructive' : 'text-muted-foreground',
+                              )}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setSelectedConfigPlugin(plugin);
+                              }}
+                            >
+                              <Settings className="size-4" />
+                            </Button>
+                          </TooltipTrigger>
+                          <TooltipContent>Configure {name}</TooltipContent>
+                        </Tooltip>
+                      )}
+                      {hasSpecificPluginDocumentation(plugin) && (
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              aria-label={`View documentation for ${name}`}
+                              className="size-8"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                window.open(getPluginDocumentationUrl(plugin), '_blank');
+                              }}
+                            >
+                              <HelpCircle className="size-4" />
+                            </Button>
+                          </TooltipTrigger>
+                          <TooltipContent>View documentation</TooltipContent>
+                        </Tooltip>
+                      )}
+                      <Checkbox
+                        checked={isSelected}
+                        disabled={pluginDisabled}
+                        onCheckedChange={() => {
+                          handlePluginToggle(plugin);
+                        }}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                        }}
+                        aria-label={name}
+                      />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          {/* Plugin config dialog */}
+          <PluginConfigDialog
+            onClose={() => setSelectedConfigPlugin(null)}
+            plugin={selectedConfigPlugin}
+            config={selectedConfigPlugin === null ? undefined : pluginConfig[selectedConfigPlugin]}
+            onSave={updatePluginConfig}
+          />
+        </div>
+
+        {/* Selected Plugins Sidebar */}
+        <div
+          className="w-full max-h-[60vh] overflow-y-auto lg:sticky lg:top-[72px] lg:w-80"
+          data-testid="selected-plugins-sidebar"
+        >
+          <div className="rounded-lg border border-border bg-background p-4">
+            <h3 className="mb-4 text-lg font-semibold" data-testid="selected-plugins-header">
+              Selected Plugins ({selectedPlugins.size})
+            </h3>
+
+            {selectedPlugins.size === 0 ? (
+              <p
+                className="py-8 text-center text-sm text-muted-foreground"
+                data-testid="selected-plugins-empty-state"
+              >
+                No plugins selected yet.
+                <br />
+                Click on plugins to add them here.
+              </p>
+            ) : (
+              <div className="max-h-[400px] space-y-2 overflow-y-auto">
+                {/* Plugins requiring configuration - shown first */}
+                {pluginsNeedingConfig.length > 0 && (
+                  <div className="mb-3" data-testid="plugins-needing-config-section">
+                    <p className="mb-2 text-xs font-medium uppercase tracking-wide text-destructive">
+                      Needs Configuration
+                    </p>
+                    <div className="space-y-2">
+                      {pluginsNeedingConfig.map((plugin) => (
+                        <div
+                          key={plugin}
+                          data-testid={`selected-plugin-needs-config-${plugin}`}
+                          onClick={() => setSelectedConfigPlugin(plugin)}
+                          className={cn(
+                            'flex cursor-pointer items-center rounded-lg border-2 border-destructive bg-destructive/10 p-3 transition-colors',
+                            'hover:bg-destructive/20',
+                          )}
+                        >
+                          <div className="flex min-w-0 flex-1 items-center gap-2">
+                            <AlertCircle className="size-4 shrink-0 text-destructive" />
+                            <span className="text-sm font-medium text-destructive">
+                              {pluginDisplayName(plugin)}
+                            </span>
+                          </div>
+                          <div className="flex items-center gap-1">
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              aria-label={`Configure ${pluginDisplayName(plugin)}`}
+                              className="size-6 text-destructive hover:text-destructive"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setSelectedConfigPlugin(plugin);
+                              }}
+                            >
+                              <Settings className="size-4" />
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              aria-label={`Remove ${pluginDisplayName(plugin)}`}
+                              className="size-6"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handlePluginToggle(plugin);
+                              }}
+                            >
+                              <Minus className="size-4" />
+                            </Button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Configured plugins */}
+                {configuredPlugins.length > 0 && (
+                  <div data-testid="configured-plugins-section">
+                    {pluginsNeedingConfig.length > 0 && (
+                      <div className="my-3 border-t border-border" />
+                    )}
+                    <div className="space-y-2">
+                      {configuredPlugins.map((plugin) => (
+                        <div
+                          key={plugin}
+                          data-testid={`selected-plugin-${plugin}`}
+                          className="flex items-center rounded-lg border border-primary/20 bg-primary/5 p-3"
+                        >
+                          <div className="flex min-w-0 flex-1 items-center gap-2">
+                            <span className="text-sm font-medium text-foreground">
+                              {pluginDisplayName(plugin)}
+                            </span>
+                          </div>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            aria-label={`Remove ${pluginDisplayName(plugin)}`}
+                            className="ml-2 size-6"
+                            onClick={() => handlePluginToggle(plugin)}
+                          >
+                            <Minus className="size-4" />
+                          </Button>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {selectedPlugins.size > 0 && (
+              <div className="mt-4 border-t border-border pt-4">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="w-full"
+                  data-testid="clear-all-plugins-button"
+                  onClick={() => {
+                    setSelectedPlugins(new Set());
+                  }}
+                >
+                  Clear All
+                </Button>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </ErrorBoundary>
+  );
+}

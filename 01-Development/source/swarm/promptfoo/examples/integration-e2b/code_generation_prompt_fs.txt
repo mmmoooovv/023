@@ -1,0 +1,4 @@
+Write a Python function for this task:
+{{problem}}
+
+Name the function exactly {{function_name}}. Return only its definition in a closed Python code fence. Do not read files, use the network, or start subprocesses. Raise ValueError for invalid input if the task requires it.

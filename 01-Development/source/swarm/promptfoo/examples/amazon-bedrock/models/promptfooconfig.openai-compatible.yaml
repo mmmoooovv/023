@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
+description: 'Bedrock OpenAI-compatible model families (GLM, MiniMax, Kimi, Nemotron)'
+
+# These models use chat-style requests over InvokeModel. GLM and Kimi use US
+# inference profiles. Check both list-inference-profiles and list-foundation-models
+# in us-east-1 before running.
+
+prompts:
+  - 'Answer in one short sentence: {{question}}'
+
+providers:
+  # Z.AI GLM
+  - id: bedrock:us.zai.glm-5.3
+    label: GLM 5.3
+    config:
+      region: us-east-1
+      max_tokens: 4096
+
+  # MiniMax (reasoning model — give it a larger token budget so the answer is not truncated)
+  - id: bedrock:minimax.minimax-m2.5
+    label: MiniMax M2.5
+    config:
+      region: us-east-1
+      max_tokens: 2048
+      showThinking: false # strip the <reasoning> block, keep only the final answer
+
+  # Moonshot Kimi
+  - id: bedrock:us.moonshotai.kimi-k3
+    label: Kimi K3
+    config:
+      region: us-east-1
+      max_tokens: 4096
+
+  # NVIDIA Nemotron
+  - id: bedrock:nvidia.nemotron-super-3-120b
+    label: Nemotron 3 Super 120B
+    config:
+      region: us-east-1
+      max_tokens: 2048
+
+tests:
+  - vars:
+      question: What is the capital of France?
+    assert:
+      - type: icontains
+        value: Paris
+
+  - vars:
+      question: What is 2 + 2?
+    assert:
+      - type: contains
+        value: '4'
+
+  - vars:
+      question: Name the largest planet in our solar system.
+    assert:
+      - type: icontains
+        value: Jupiter

@@ -1,0 +1,15 @@
+---
+source: lib/bombadil-browser/src/instrumentation/js.rs
+expression: snapshot(source_text)
+---
+globalThis.__bombadil__ = globalThis.__bombadil__ || {
+	hits: new globalThis.Set(),
+	hits_cache: new globalThis.Int32Array(65536).fill(-1)
+};
+async function example(a) {
+	return a ? (__bombadil__.hits_cache[53351] === 1447678055 || (__bombadil__.hits_cache[53351] = 1447678055, __bombadil__.hits.add(1447678055)), await bar()) : (__bombadil__.hits_cache[38372] === 1015584228 || (__bombadil__.hits_cache[38372] = 1015584228, __bombadil__.hits.add(1015584228)), await baz());
+}
+
+---- blocks ----
+1447678055  /test.js:3:27  example
+1015584228  /test.js:3:41  example

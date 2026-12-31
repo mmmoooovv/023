@@ -1,0 +1,75 @@
+{
+  "captured_at": "2026-12-24T02:28:01.045731",
+  "origin": {
+    "shortcut": "C:\\Users\\11\\Desktop\\DeepSeek Harness.lnk",
+    "install_dir": "C:\\Users\\11\\AppData\\Local\\Programs\\DeepSeek Harness",
+    "app_dir": "C:\\Users\\11\\AppData\\Local\\Programs\\DeepSeek Harness\\resources\\app",
+    "app_version": "0.3.0-rc.4",
+    "app_id": "com.deepseek.dsh",
+    "build_commit": "63fc956a03bd0f5959dc06614651ee8016a6b53e"
+  },
+  "policy": "Excluded node_modules, runtime binaries, credential/key stores, .env files. Redacted any literal secret/key strings before git add.",
+  "copied_files": 688,
+  "redactions": 9,
+  "skipped_sensitive_files": [
+    "webdav-secret.js",
+    "webdav-secret.d.ts"
+  ],
+  "sidebar_plugins": [
+    {
+      "name": "dsh-purge-sidebar",
+      "source": "C:\\Users\\11\\.dsh\\profiles\\desktop\\node_modules\\dsh-purge-sidebar",
+      "role": "左侧栏「破甲」入口（PANEL_ID=dsh-purge-console）"
+    },
+    {
+      "name": "dsh-purge",
+      "source": "C:\\Users\\11\\.dsh\\plugins\\dsh-purge",
+      "role": "破甲/清洗核心与红队面板"
+    },
+    {
+      "name": "dsh-forge-console",
+      "source": "C:\\Users\\11\\.dsh\\plugins\\dsh-forge-console",
+      "role": "左侧栏「熔炉」（PANEL_ID=dsh-forge-console）"
+    },
+    {
+      "name": "dsh-hermes-hub",
+      "source": "C:\\Users\\11\\.dsh\\plugins\\dsh-hermes-hub",
+      "role": "左侧栏「模块中枢」（PANEL_ID=dsh-hermes-hub）"
+    },
+    {
+      "name": "dsh-clashboard",
+      "source": "C:\\Users\\11\\.dsh\\plugins\\dsh-clashboard",
+      "role": "左侧栏「Clash 控制台」（PANEL_ID=dsh-clashboard）"
+    },
+    {
+      "name": "dsh-plugin-archive-viewer",
+      "source": "C:\\Users\\11\\.dsh\\plugins\\dsh-plugin-archive-viewer",
+      "role": "左侧栏「归档」（PANEL_ID=archive-viewer）"
+    },
+    {
+      "name": "dshmarket",
+      "source": "C:\\Users\\11\\.dsh\\profiles\\desktop\\node_modules\\dshmarket",
+      "role": "左侧栏「市场」（SIDEBAR_PANEL_ID=dsh-market）"
+    },
+    {
+      "name": "dsh-plugin-prompt-enhance",
+      "source": "C:\\Users\\11\\.dsh\\plugins\\dsh-plugin-prompt-enhance",
+      "role": "提示词增强（conversation.input.right，纳入统一中枢工具页）"
+    },
+    {
+      "name": "dsh-session-cleaner",
+      "source": "C:\\Users\\11\\.dsh\\plugins\\dsh-session-cleaner",
+      "role": "会话删除清理（纳入统一中枢会话管理页）"
+    },
+    {
+      "name": "dsh-workflow-lite",
+      "source": "C:\\Users\\11\\.dsh\\plugins\\dsh-workflow-lite",
+      "role": "工作流插件（conversation.view，工具页联动）"
+    },
+    {
+      "name": "dsh-jailbreak-workflow",
+      "source": "C:\\Users\\11\\.dsh\\plugins\\dsh-jailbreak-workflow",
+      "role": "红队工作流插件（conversation.view，工具页联动）"
+    }
+  ]
+}

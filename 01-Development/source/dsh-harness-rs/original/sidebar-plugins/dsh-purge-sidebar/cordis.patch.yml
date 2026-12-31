@@ -1,0 +1,9 @@
+# dsh-purge-sidebar bundle patch
+#
+# 把本插件作为一条 Loader 行插入插件树。客户端半边（lib/client.js）由
+# dsh-client-modules 依据 package.json 的 dsh.client 声明自动装载，
+# 这里不需要额外配置。
+
+- insert:
+    - id: dsh-purge-sidebar
+      name: dsh-purge-sidebar

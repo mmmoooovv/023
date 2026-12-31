@@ -1,0 +1,160 @@
+/* Gartner Security 2026 - Professional Enterprise Theme */
+/* Color Palette: Navy blue (#1e3a5f), gold (#d4a537), slate */
+
+.gartnerPage {
+  --event-accent: 212, 165, 55;
+  --event-highlight: linear-gradient(135deg, #d4a537 0%, #f0c85a 100%);
+  --event-subtitle-width: 750px;
+  --event-button: linear-gradient(135deg, #d4a537 0%, #c49830 100%);
+  --event-button-text: #0a1628;
+  --event-button-weight: 700;
+  --event-secondary-text: #d4a537;
+  --event-secondary-hover: #f0c85a;
+  --event-icon: #d4a537;
+  --event-card-background: rgba(30, 58, 95, 0.15);
+  --event-card-border: rgba(30, 58, 95, 0.3);
+  --event-card-shadow: rgba(0, 0, 0, 0.2);
+  --event-stats-background: rgba(30, 58, 95, 0.08);
+  --event-stat-gradient: linear-gradient(135deg, #d4a537 0%, #1e3a5f 100%);
+  --event-panel: linear-gradient(
+    135deg,
+    rgba(30, 58, 95, 0.2) 0%,
+    rgba(var(--event-accent), 0.05) 100%
+  );
+  background: linear-gradient(180deg, #0a1628 0%, #0f1e36 50%, #0f172a 100%);
+  min-height: 100vh;
+}
+
+.heroBackground {
+  position: relative;
+  width: 100%;
+  padding: 4rem 2rem;
+}
+
+.heroBackground::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background:
+    radial-gradient(ellipse at 30% 30%, rgba(30, 58, 95, 0.3) 0%, transparent 50%),
+    radial-gradient(ellipse at 70% 70%, rgba(212, 165, 55, 0.08) 0%, transparent 50%);
+}
+
+/* Risk Meter Animation */
+.riskMeterContainer {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 2rem;
+}
+
+.riskMeter {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem 1.5rem;
+  background: rgba(30, 58, 95, 0.3);
+  border: 1px solid rgba(212, 165, 55, 0.2);
+  border-radius: 100px;
+}
+
+.riskMeterLabel {
+  font-size: 0.8rem;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.riskMeterBars {
+  display: flex;
+  gap: 3px;
+  align-items: flex-end;
+  height: 20px;
+}
+
+.riskBar {
+  width: 4px;
+  background: #d4a537;
+  border-radius: 2px;
+  animation: riskPulse 2s ease-in-out infinite;
+}
+
+.riskBar:nth-child(1) {
+  height: 6px;
+  animation-delay: 0s;
+}
+
+.riskBar:nth-child(2) {
+  height: 10px;
+  animation-delay: 0.15s;
+}
+
+.riskBar:nth-child(3) {
+  height: 14px;
+  animation-delay: 0.3s;
+}
+
+.riskBar:nth-child(4) {
+  height: 18px;
+  animation-delay: 0.45s;
+}
+
+.riskBar:nth-child(5) {
+  height: 12px;
+  animation-delay: 0.6s;
+}
+
+@keyframes riskPulse {
+  0%,
+  100% {
+    opacity: 0.4;
+    transform: scaleY(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scaleY(1.2);
+  }
+}
+
+.riskMeterStatus {
+  font-size: 0.75rem;
+  color: #22c55e;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.5rem 1.5rem;
+  background: rgba(30, 58, 95, 0.3);
+  border: 1px solid rgba(212, 165, 55, 0.3);
+  border-radius: 100px;
+  color: #d4a537;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 2rem;
+}
+
+/* Footer Navigation */
+.footerNav {
+  padding: 2rem 0 3rem;
+  border-top: 1px solid rgba(30, 58, 95, 0.2);
+}
+
+/* Respect reduced-motion: this page runs several continuous background
+   animations that are decorative only. */
+@media (prefers-reduced-motion: reduce) {
+  .gartnerPage,
+  .gartnerPage *,
+  .gartnerPage *::before,
+  .gartnerPage *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

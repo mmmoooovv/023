@@ -1,0 +1,25 @@
+# yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
+description: Azure OpenAI vision model evaluation
+
+prompts:
+  # Vision models require a specific message format with content arrays
+  - file://prompt.vision.json
+
+providers:
+  # Update with your Azure OpenAI deployment details
+  - id: azure:responses:gpt-6-luna
+    config:
+      apiVersion: v1
+      modelName: gpt-6-luna
+      reasoning_effort: none
+      max_output_tokens: 500
+      store: false
+
+tests:
+  # Load the image from a local file as a base64 data URL
+  - vars:
+      question: What color is the planet in this image?
+      image_url: file://assets/earth.jpg
+    assert:
+      - type: contains-any
+        value: [blue, green]

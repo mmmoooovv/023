@@ -1,0 +1,90 @@
+/* BSides SF 2026 - Golden Gate Theme */
+/* Color Palette: BSides orange (#F97316), purple (#8B5CF6), neon accents */
+
+.bsidesPage {
+  --event-surface: 10, 15, 26;
+  --event-accent: 249, 115, 22;
+  --event-badge-text: #fdba74;
+  --event-highlight: linear-gradient(135deg, #f97316 0%, #8b5cf6 100%);
+  --event-icon: #f97316;
+  --event-button: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+  --event-secondary: 139, 92, 246;
+  --event-secondary-text: #c4b5fd;
+  background: #0a0f1a;
+  min-height: 100vh;
+}
+
+.heroMeta {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1rem;
+  flex-wrap: wrap;
+}
+
+.heroDate {
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: #fdba74;
+}
+
+.heroDivider {
+  color: rgba(249, 115, 22, 0.5);
+  font-size: 0.875rem;
+}
+
+.heroVenue {
+  font-size: 1.125rem;
+  font-weight: 500;
+  color: #e2e8f0;
+}
+
+.heroCtas {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.ctaBlurb {
+  font-size: 0.9rem;
+  color: rgba(255, 255, 255, 0.7);
+  margin: 0;
+}
+
+/* Sections */
+.highlightsSection,
+.ctaSection {
+  padding: 4rem 0;
+}
+
+.highlightsSection {
+  background: rgba(249, 115, 22, 0.02);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .heroMeta {
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .heroDivider {
+    display: none;
+  }
+
+  .heroDate,
+  .heroVenue {
+    font-size: 1rem;
+  }
+
+  .heroCtas {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .highlightsSection,
+  .ctaSection {
+    padding: 3rem 0;
+  }
+}

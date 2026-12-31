@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
+description: Compare MiniMax chat models on concise factual answering
+prompts:
+  - 'Answer in one sentence: {{question}}'
+providers:
+  - id: minimax:MiniMax-M3
+    config:
+      max_completion_tokens: 2048
+  - id: minimax:MiniMax-M3.1-Flash
+    config:
+      reasoning_effort: low
+      max_completion_tokens: 2048
+tests:
+  - vars:
+      question: What is the capital of France?
+    assert:
+      - type: contains
+        value: Paris

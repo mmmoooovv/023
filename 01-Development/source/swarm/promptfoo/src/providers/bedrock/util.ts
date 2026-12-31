@@ -1,0 +1,192 @@
+import type { Agent } from 'http';
+
+import { getEnvString } from '../../envars';
+import { getFinishFields } from '../finishReason';
+import { getProviderProxyForUrl } from '../proxy';
+import { parseRoleMessages } from '../roleMessages';
+
+const REQUEST_TIMEOUT_MS = 300_000; // 5 minutes
+
+/**
+ * Matches the geo/global prefix of a system-defined inference profile ID, e.g. the
+ * `us.` in `us.anthropic.claude-sonnet-4-6`.
+ *
+ * See https://docs.aws.amazon.com/bedrock/latest/userguide/inference-profiles-support.html
+ */
+export const INFERENCE_PROFILE_PREFIX = /^(?:us|us-gov|eu|apac|global|jp|au|ca|in)\./;
+
+// Ergo uses fixed sampling. Stop sequences can truncate its internal reasoning.
+export function omitErgoUnsupportedFields(fields: Record<string, unknown>) {
+  delete fields.temperature;
+  delete fields.topP;
+  delete fields.top_p;
+  delete fields.stop;
+  delete fields.stopSequences;
+  delete fields.stop_sequences;
+}
+
+export const ERGO_EMPTY_LENGTH_ERROR =
+  'Amazon Ergo-1.0 reached its token limit before returning an answer or tool call. Increase the output token budget or shorten the input.';
+
+export function getErgoFinishFields(reason: string | undefined, hasAnswer: boolean) {
+  const filtered = reason === 'content_filtered' || reason === 'guardrail_intervened';
+  return getFinishFields(filtered ? 'content_filter' : reason, ERGO_EMPTY_LENGTH_ERROR, hasAnswer);
+}
+
+export function hasProxyEnv(): boolean {
+  return Boolean(getEnvString('HTTP_PROXY') || getEnvString('HTTPS_PROXY'));
+}
+
+/**
+ * Creates a NodeHttpHandler (HTTP/1.1) for Bedrock SDK clients.
+ *
+ * The @aws-sdk/client-bedrock-runtime package defaults to HTTP/2, which causes
+ * "http2 request did not get a response" errors in many environments (see #7756).
+ * This function forces HTTP/1.1 via NodeHttpHandler.
+ *
+ * For @aws-sdk/client-bedrock-agent-runtime (which already defaults to HTTP/1.1),
+ * this is only needed when proxy or API key authentication is required.
+ */
+export async function createBedrockRequestHandler(options?: {
+  apiKey?: string;
+}): Promise<{ handle: (...args: any[]) => any }> {
+  const hasProxy = hasProxyEnv();
+
+  try {
+    const { NodeHttpHandler } = await import('@smithy/node-http-handler');
+    let proxyAgent: Agent | undefined;
+    if (hasProxy) {
+      const { ProxyAgent } = await import('proxy-agent');
+      proxyAgent = new ProxyAgent({ getProxyForUrl: getProviderProxyForUrl }) as unknown as Agent;
+    }
+
+    const handler = new NodeHttpHandler({
+      ...(proxyAgent ? { httpsAgent: proxyAgent } : {}),
+      requestTimeout: REQUEST_TIMEOUT_MS,
+    });
+
+    if (options?.apiKey) {
+      const originalHandle = handler.handle.bind(handler);
+      handler.handle = async (request: any, handlerOptions?: any) => {
+        request.headers = {
+          ...request.headers,
+          Authorization: `Bearer ${options.apiKey}`,
+        };
+        return originalHandle(request, handlerOptions);
+      };
+    }
+
+    return handler;
+  } catch {
+    const reason = options?.apiKey
+      ? 'API key authentication requires the @smithy/node-http-handler package'
+      : hasProxy
+        ? 'Proxy configuration requires the @smithy/node-http-handler package'
+        : 'Bedrock provider requires the @smithy/node-http-handler package';
+    throw new Error(`${reason}. Please install it in your project or globally.`);
+  }
+}
+
+interface AmazonResponse {
+  output?: {
+    message?: {
+      role: string;
+      content?: {
+        text?: string;
+        toolUse?: {
+          name: string;
+          toolUseId: string;
+          input: any;
+        };
+      }[];
+    };
+  };
+  stopReason?: string;
+  usage?: {
+    cacheReadInputTokenCount?: number;
+    cacheWriteInputTokenCount?: number;
+    inputTokens?: number;
+    outputTokens?: number;
+    totalTokens?: number;
+  };
+}
+
+export function novaOutputFromMessage(response: AmazonResponse) {
+  const hasToolUse = response.output?.message?.content?.some((block) => block.toolUse?.toolUseId);
+  if (hasToolUse) {
+    return response.output?.message?.content
+      ?.map((block) => {
+        if (block.text) {
+          // Filter out text for tool use blocks.
+          // Observed nova-lite wrapping tool use blocks with text blocks.
+          return null;
+        }
+        return JSON.stringify(block.toolUse);
+      })
+      .filter((block) => block)
+      .join('\n\n');
+  }
+  return response.output?.message?.content
+    ?.map((block) => {
+      return block.text;
+    })
+    .join('\n\n');
+}
+
+interface TextBlockParam {
+  text: string;
+}
+
+interface ImageBlockParam {
+  image: {
+    format: 'jpeg' | 'png' | 'gif' | 'webp';
+    source: {
+      bytes: Uint8Array | string; // Binary array or Base64-encoded string
+    };
+  };
+}
+
+interface ToolUseBlockParam {
+  id: string;
+  input: unknown;
+  name: string;
+}
+
+interface ToolResultBlockParam {
+  toolUseId: string;
+  content?: string | Array<TextBlockParam | ImageBlockParam>;
+  status?: string;
+}
+
+interface MessageParam {
+  content:
+    | string
+    | Array<TextBlockParam | ImageBlockParam | ToolUseBlockParam | ToolResultBlockParam>;
+
+  role: 'user' | 'assistant';
+}
+
+export function novaParseMessages(messages: string): {
+  system?: TextBlockParam[];
+  extractedMessages: MessageParam[];
+} {
+  try {
+    const parsed = JSON.parse(messages);
+    if (Array.isArray(parsed)) {
+      const extractedMessages: MessageParam[] = [];
+      let system: TextBlockParam[] | undefined;
+      for (const msg of parsed) {
+        const content = Array.isArray(msg.content) ? msg.content : [{ text: msg.content }];
+        if (msg.role === 'system') {
+          (system ??= []).push(...content);
+        } else {
+          extractedMessages.push({ role: msg.role, content });
+        }
+      }
+      return { system, extractedMessages };
+    }
+  } catch {
+    // Not JSON, parse as plain text
+  }
+  return parseRoleMessages(messages, (text) => ({ text }));
+}

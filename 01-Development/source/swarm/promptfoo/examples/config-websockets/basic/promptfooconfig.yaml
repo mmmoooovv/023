@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
+description: Send one loopback WebSocket message
+
+sharing: false
+prompts:
+  - DEMO_MARKER
+providers:
+  - id: ws://127.0.0.1:4000
+    config:
+      messageTemplate: '{"prompt": {{prompt | dump}}}'
+      transformResponse: data.output
+tests:
+  - assert:
+      - type: contains
+        value: DEMO_MARKER

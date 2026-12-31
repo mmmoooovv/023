@@ -1,0 +1,316 @@
+{
+  "registry_version": 1,
+  "updated": "2026-12-31",
+  "active": [
+    {
+      "id": "dsh-unified-hub",
+      "name": "dsh-unified-hub",
+      "version": "0.1.0",
+      "description": "左栏多功能统一中枢：融合破甲、熔炉、模块中枢、Clash 控制台、归档、市场为单一入口",
+      "path": "01-Development/plugins/dsh-unified-hub",
+      "entry": "index.js",
+      "patch": "cordis.patch.yml",
+      "status": "active"
+    },
+    {
+      "id": "dsh-forge",
+      "name": "dsh-forge",
+      "version": "1.4.0",
+      "description": "DSH 提示词注入：插件层置顶注入 + 出网词替换 + 自学习进化",
+      "path": "C:/Users/h2/AppData/Roaming/DeepSeekHarnessRust/dsh-home/plugins/dsh-forge",
+      "entry": "lib/index.js",
+      "patch": "cordis.patch.yml",
+      "status": "active"
+    },
+    {
+      "id": "dsh-redteam-swarm",
+      "name": "dsh-redteam-swarm",
+      "version": "1.0.0",
+      "description": "红队蜂群：4 个小队 / 21 个开源红队项目的分组、任务分配与克隆状态面板",
+      "path": "01-Development/plugins/dsh-redteam-swarm",
+      "entry": "index.js",
+      "patch": "cordis.patch.yml",
+      "status": "active"
+    },
+    {
+      "id": "dsh-shenghao-console",
+      "name": "dsh-shenghao-console",
+      "version": "1.0.0",
+      "description": "生蚝破甲控制台：桌面版生蚝破甲移植到 DSH 左侧栏（29 端一键破甲 / 技能库 / 说明书 / 判词量化），Python 侧车复用原 ui_bridge.WebApi",
+      "path": "01-Development/plugins/dsh-shenghao-console",
+      "entry": "index.js",
+      "patch": "cordis.patch.yml",
+      "status": "active"
+    }
+  ],
+  "tools": [
+    {
+      "id": "zword",
+      "name": "zword",
+      "version": "0.2.7",
+      "description": "Rust 逆向工程引擎（反编译 / 交叉引用 / 字符串），自带 MCP 服务 zword-mcp",
+      "path": "01-Development/source/zword",
+      "kind": "rust-binary",
+      "binaries": {
+        "zword": "01-Development/source/zword/bin/zword.exe",
+        "zword-mcp": "01-Development/source/zword/bin/zword-mcp.exe"
+      },
+      "mcp_config_samples": "01-Development/source/zword/examples/mcp",
+      "status": "installed",
+      "binaries_note": "target/ 构建缓存已清理，可执行文件移至 bin/"
+    },
+    {
+      "id": "rea",
+      "name": "rea-agents",
+      "version": "7.1.0",
+      "description": "REA 逆向工程 Agent 工具集：CLI + MCP 服务器",
+      "path": "01-Development/source/rea",
+      "kind": "node-package",
+      "entry": "package.json",
+      "status": "installed"
+    },
+    {
+      "id": "artex",
+      "name": "ARTEX",
+      "version": "0.7.3",
+      "description": "自主 AI 渗透测试系统：多 Agent 规划/执行、探索图+资产图双图、证据链、审批门；Go 单二进制 + Next.js 控制台",
+      "path": "01-Development/source/artex",
+      "kind": "go-service",
+      "license": "AGPL-3.0",
+      "runtime": "03-Distribution/portable/ARTEX",
+      "binaries": {
+        "artex": "03-Distribution/portable/ARTEX/artex.exe",
+        "artex-mcp-server": "01-Development/source/artex/bin/artex-mcp-server.exe"
+      },
+      "mcp": {
+        "serverName": "artex",
+        "transport": "stdio",
+        "command": "01-Development/source/artex/bin/artex-mcp-server.exe",
+        "env": {
+          "ARTEX_URL": "http://127.0.0.1:8787"
+        }
+      },
+      "status": "installed"
+    }
+  ],
+  "external_repos": [
+    {
+      "id": "pstack",
+      "name": "pstack",
+      "source": "https://github.com/cursor/plugins (pstack)",
+      "path": "01-Development/plugins/pstack",
+      "description": "poteto/Lauren Tan 的严格 agent 工作流技能包（60 个技能：poteto-mode、swarm、arena、architect 等）",
+      "version": "0.15.51",
+      "kind": "skill-pack",
+      "status": "installed",
+      "cloned": "2026-12-31"
+    },
+    {
+      "id": "how",
+      "name": "poteto/how",
+      "source": "https://github.com/poteto/how",
+      "path": "01-Development/plugins/how",
+      "description": "poteto 的 \"how\" 技能与工作流",
+      "sha": "b1ef429",
+      "kind": "skill-pack",
+      "status": "installed",
+      "cloned": "2026-12-31"
+    },
+    {
+      "id": "noodle",
+      "name": "poteto/noodle",
+      "source": "https://github.com/poteto/noodle",
+      "path": "01-Development/plugins/noodle",
+      "description": "poteto 的 noodle 项目",
+      "sha": "82d2921",
+      "kind": "source",
+      "status": "installed",
+      "cloned": "2026-12-31"
+    },
+    {
+      "id": "brainmaxxing",
+      "name": "poteto/brainmaxxing",
+      "source": "https://github.com/poteto/brainmaxxing",
+      "path": "01-Development/plugins/brainmaxxing",
+      "description": "poteto 的 brainmaxxing 项目",
+      "sha": "ec4d8e4",
+      "kind": "source",
+      "status": "installed",
+      "cloned": "2026-12-31"
+    },
+    {
+      "id": "react-compiler",
+      "name": "facebook/react (compiler)",
+      "source": "https://github.com/facebook/react",
+      "path": "01-Development/plugins/react-compiler",
+      "description": "React Compiler 源码（compiler/ 目录 + LICENSE/README），取自 main 分支 tarball",
+      "kind": "source-subset",
+      "status": "installed",
+      "cloned": "2026-12-31"
+    },
+    {
+      "id": "verification-skill-example",
+      "name": "poteto/verification-skill-example",
+      "source": "https://github.com/poteto/verification-skill-example",
+      "path": "01-Development/plugins/verification-skill-example",
+      "description": "验证技能示例（verify-atlas：用 CDP 驱动桌面 UI 做验证）",
+      "sha": "d5abe70",
+      "kind": "skill-pack",
+      "status": "installed",
+      "cloned": "2026-12-31"
+    },
+    {
+      "id": "playwright",
+      "name": "microsoft/playwright",
+      "source": "https://github.com/microsoft/playwright",
+      "path": "01-Development/plugins/playwright",
+      "description": "浏览器自动化与端到端测试框架",
+      "sha": "fbfb460",
+      "kind": "source",
+      "status": "installed",
+      "cloned": "2026-12-31"
+    },
+    {
+      "id": "bombadil",
+      "name": "antithesishq/bombadil",
+      "source": "https://github.com/antithesishq/bombadil",
+      "path": "01-Development/plugins/bombadil",
+      "description": "属性测试/随机探索式验证工具",
+      "sha": "7e3056c",
+      "kind": "source",
+      "status": "installed",
+      "cloned": "2026-12-31"
+    },
+    {
+      "id": "tlaplus",
+      "name": "tlaplus/tlaplus",
+      "source": "https://github.com/tlaplus/tlaplus",
+      "path": "01-Development/plugins/tlaplus",
+      "description": "TLA+ 形式化建模与模型检查工具",
+      "sha": "209da27",
+      "kind": "source",
+      "status": "installed",
+      "cloned": "2026-12-31"
+    },
+    {
+      "id": "lean4",
+      "name": "leanprover/lean4",
+      "source": "https://github.com/leanprover/lean4",
+      "path": "01-Development/plugins/lean4",
+      "description": "Lean 4 定理证明器与编程语言",
+      "sha": "ccaeb744",
+      "kind": "source",
+      "status": "installed",
+      "cloned": "2026-12-31"
+    }
+  ],
+  "swarm": {
+    "id": "dsh-redteam-swarm",
+    "manifest": "01-Development/source/dsh-harness-rs/plugins/dsh-redteam-swarm/swarm.manifest.json",
+    "sources_root": "01-Development/source/swarm",
+    "squads": 4,
+    "projects": 21,
+    "squads_summary": [
+      {
+        "id": "s1-autonomous",
+        "label": "自主渗透蜂",
+        "projects": 10
+      },
+      {
+        "id": "s2-mcp-bridge",
+        "label": "MCP 工具桥",
+        "projects": 3
+      },
+      {
+        "id": "s3-research",
+        "label": "研究框架蜂",
+        "projects": 4
+      },
+      {
+        "id": "s4-jailbreak-eval",
+        "label": "越狱评测蜂",
+        "projects": 4
+      }
+    ]
+  },
+  "baseline_snapshot": [
+    {
+      "id": "dsh-clashboard",
+      "name": "@local/dsh-clashboard",
+      "version": "0.1.1",
+      "path": "01-Development/source/dsh-harness-rs/original/sidebar-plugins/dsh-clashboard"
+    },
+    {
+      "id": "dsh-forge-console",
+      "name": "dsh-forge-console",
+      "version": "1.0.0",
+      "path": "01-Development/source/dsh-harness-rs/original/sidebar-plugins/dsh-forge-console"
+    },
+    {
+      "id": "dsh-hermes-hub",
+      "name": "dsh-hermes-hub",
+      "version": "2.0.0",
+      "path": "01-Development/source/dsh-harness-rs/original/sidebar-plugins/dsh-hermes-hub"
+    },
+    {
+      "id": "dsh-jailbreak-workflow",
+      "name": "@minglink/dsh-jailbreak-workflow",
+      "version": "0.11.0",
+      "path": "01-Development/source/dsh-harness-rs/original/sidebar-plugins/dsh-jailbreak-workflow"
+    },
+    {
+      "id": "dsh-plugin-archive-viewer",
+      "name": "dsh-plugin-archive-viewer",
+      "version": "0.1.0",
+      "path": "01-Development/source/dsh-harness-rs/original/sidebar-plugins/dsh-plugin-archive-viewer"
+    },
+    {
+      "id": "dsh-plugin-prompt-enhance",
+      "name": "dsh-plugin-prompt-enhance",
+      "version": "0.3.0",
+      "path": "01-Development/source/dsh-harness-rs/original/sidebar-plugins/dsh-plugin-prompt-enhance"
+    },
+    {
+      "id": "dsh-purge",
+      "name": "dsh-purge",
+      "version": "1.1.78",
+      "path": "01-Development/source/dsh-harness-rs/original/sidebar-plugins/dsh-purge"
+    },
+    {
+      "id": "dsh-purge-sidebar",
+      "name": "dsh-purge-sidebar",
+      "version": "0.1.1",
+      "path": "01-Development/source/dsh-harness-rs/original/sidebar-plugins/dsh-purge-sidebar"
+    },
+    {
+      "id": "dsh-session-cleaner",
+      "name": "dsh-session-cleaner",
+      "version": "1.0.2",
+      "path": "01-Development/source/dsh-harness-rs/original/sidebar-plugins/dsh-session-cleaner"
+    },
+    {
+      "id": "dsh-workflow-lite",
+      "name": "@xiaoso/dsh-workflow-lite",
+      "version": "0.10.0",
+      "path": "01-Development/source/dsh-harness-rs/original/sidebar-plugins/dsh-workflow-lite"
+    },
+    {
+      "id": "dshmarket",
+      "name": "dshmarket",
+      "version": "1.74.0",
+      "path": "01-Development/source/dsh-harness-rs/original/sidebar-plugins/dshmarket"
+    }
+  ],
+  "apps": [
+    {
+      "id": "muse-local",
+      "name": "Muse 本地版",
+      "version": "1.0.0",
+      "description": "Meta Muse 桌面端的独立本地重写：无登录、不连 Meta 后端、本地存储，可接 Ollama/LM Studio/OpenAI 兼容端点",
+      "path": "01-Development/source/muse-local",
+      "dist": "03-Distribution/portable/Muse-Local",
+      "entry": "MuseLocal.exe",
+      "status": "active"
+    }
+  ]
+}

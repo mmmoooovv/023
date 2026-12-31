@@ -1,0 +1,253 @@
+name: Publish Nebula 3 updater manifest
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Published immutable Nebula 3 release tag to recover
+        required: true
+        type: string
+
+permissions:
+  attestations: read
+  contents: write
+  pages: write
+  id-token: write
+
+# Shared with static.yml; see there why every waiting run is kept.
+concurrency:
+  group: nebula-pages
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  validate-admin:
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: read
+    steps:
+      - name: Require repository admin for updater publication
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_ACTOR: ${{ github.actor }}
+          RELEASE_ACTOR_ID: ${{ github.actor_id }}
+          RELEASE_SENDER_ID: ${{ github.event.sender.id }}
+          RELEASE_SENDER_TYPE: ${{ github.event.sender.type }}
+          RELEASE_TRIGGERING_ACTOR: ${{ github.triggering_actor }}
+          RELEASE_APP_BOT_ID: ${{ vars.NEBULA_RELEASE_APP_BOT_ID }}
+          RELEASE_APP_SLUG: ${{ vars.NEBULA_RELEASE_APP_SLUG }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] &&
+             [[ "$RELEASE_APP_BOT_ID" =~ ^[1-9][0-9]*$ ]] &&
+             [ -n "$RELEASE_APP_SLUG" ] &&
+             [ "$RELEASE_ACTOR_ID" = "$RELEASE_APP_BOT_ID" ] &&
+             [ "$RELEASE_SENDER_ID" = "$RELEASE_APP_BOT_ID" ] &&
+             [ "$RELEASE_SENDER_TYPE" = Bot ] &&
+             [ "$RELEASE_ACTOR" = "${RELEASE_APP_SLUG}[bot]" ]; then
+            if [ "$RELEASE_TRIGGERING_ACTOR" != "$RELEASE_ACTOR" ]; then
+              permission="$(gh api "repos/$GITHUB_REPOSITORY/collaborators/$RELEASE_TRIGGERING_ACTOR/permission" --jq .permission)"
+              test "$permission" = admin || { echo 'Only repository admins may rerun App releases.' >&2; exit 1; }
+            fi
+            echo 'Verified dedicated release App dispatch.'
+            exit 0
+          fi
+          if [ "$RELEASE_TRIGGERING_ACTOR" != "$RELEASE_ACTOR" ]; then
+            permission="$(gh api "repos/$GITHUB_REPOSITORY/collaborators/$RELEASE_TRIGGERING_ACTOR/permission" --jq .permission)"
+            test "$permission" = admin || { echo 'Only repository admins may rerun releases.' >&2; exit 1; }
+          fi
+          permission="$(gh api "repos/$GITHUB_REPOSITORY/collaborators/$RELEASE_ACTOR/permission" --jq .permission)"
+          test "$permission" = admin || { echo 'Only repository admins may publish updater metadata.' >&2; exit 1; }
+
+  manifest:
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.event.release.tag_name, 'nebula-v3.')
+    needs: validate-admin
+    runs-on: ubuntu-22.04
+    environment:
+      name: desktop-release
+      deployment: false
+    env:
+      RELEASE_TAG: ${{ github.event.release.tag_name || inputs.release_tag }}
+    outputs:
+      channel: ${{ steps.release.outputs.channel }}
+    steps:
+      - name: Check out the published release source
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          fetch-depth: 0
+          ref: ${{ env.RELEASE_TAG }}
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: "3.12"
+      - uses: dtolnay/rust-toolchain@4be7066ada62dd38de10e7b70166bc74ed198c30
+        with:
+          toolchain: stable
+      - name: Install Linux signature-verifier libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev
+      - name: Prepare compile-time sidecar boundary
+        run: |
+          target="$(rustc -vV | sed -n 's/^host: //p')"
+          install -d -m 0755 ui/src-tauri/binaries
+          install -d -m 0755 ui/src-tauri/resources/notebook-runtime
+          install -d -m 0755 build/nebula-core-metadata
+          printf 'Compile-time resource fixture for updater signature verification.\n' > ui/src-tauri/resources/notebook-runtime/VERIFY_ONLY.txt
+          printf 'Generated CI fixture for updater signature verification.\n' > build/nebula-core-metadata/THIRD_PARTY_NOTICES.txt
+          touch "ui/src-tauri/binaries/nebula-core-$target"
+          chmod +x "ui/src-tauri/binaries/nebula-core-$target"
+      - name: Resolve published release metadata
+        id: metadata
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          case "$RELEASE_TAG" in nebula-v3.*) ;; *) printf 'invalid Nebula 3 release tag: %s\n' "$RELEASE_TAG" >&2; exit 1 ;; esac
+          release_json="$(gh release view "$RELEASE_TAG" --json tagName,isDraft,isPrerelease,publishedAt)"
+          test "$(jq -r '.tagName' <<<"$release_json")" = "$RELEASE_TAG"
+          test "$(jq -r '.isDraft' <<<"$release_json")" = false
+          published_at="$(jq -r '.publishedAt // empty' <<<"$release_json")"
+          test -n "$published_at"
+          printf 'prerelease=%s\n' "$(jq -r '.isPrerelease' <<<"$release_json")" >> "$GITHUB_OUTPUT"
+          printf 'published_at=%s\n' "$published_at" >> "$GITHUB_OUTPUT"
+      - name: Download immutable updater assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          install -d -m 0755 release-assets
+          gh release download "$RELEASE_TAG" --dir release-assets
+      - name: Validate checksums, provenance, signatures, and release channel
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NEBULA_UPDATER_PUBLIC_KEY: ${{ secrets.NEBULA_UPDATER_PUBLIC_KEY }}
+          PRERELEASE: ${{ steps.metadata.outputs.prerelease }}
+        run: |
+          version="${RELEASE_TAG#nebula-v}"
+          python scripts/nebula3_version.py check --expected "$version"
+          case "$version" in *-*) channel=prerelease; expected_prerelease=true ;; *) channel=stable; expected_prerelease=false ;; esac
+          test "$PRERELEASE" = "$expected_prerelease"
+          (
+            cd release-assets
+            for checksum in SHA256SUMS-*.txt; do sha256sum --check "$checksum"; done
+          )
+          for artifact in release-assets/Nebula-*; do
+            case "$artifact" in *.sig|*.json) continue ;; esac
+            gh attestation verify "$artifact" --repo "$GITHUB_REPOSITORY"
+          done
+          artifact="release-assets/Nebula-$version-linux-x86_64.AppImage"
+          cargo run --locked --quiet --manifest-path ui/src-tauri/Cargo.toml \
+            --example verify_update_signature -- \
+            "$artifact" "$artifact.sig" "$NEBULA_UPDATER_PUBLIC_KEY"
+          printf 'channel=%s\n' "$channel" >> "$GITHUB_OUTPUT"
+      - name: Update the durable Pages source
+        env:
+          CHANNEL: ${{ steps.release.outputs.channel }}
+          PUBLISHED_AT: ${{ steps.metadata.outputs.published_at }}
+        run: |
+          version="$RELEASE_TAG"
+          version="${version#nebula-v}"
+          pages="$RUNNER_TEMP/gh-pages"
+          if git ls-remote --exit-code --heads origin gh-pages >/dev/null 2>&1; then
+            git fetch origin gh-pages:gh-pages
+            git worktree add "$pages" gh-pages
+          else
+            git worktree add --detach "$pages" HEAD
+            (
+              cd "$pages"
+              git checkout --orphan gh-pages
+              git rm -rf .
+            )
+          fi
+          python packaging/updater/generate_manifest.py \
+            --assets release-assets \
+            --version "$version" \
+            --tag "$RELEASE_TAG" \
+            --repository "$GITHUB_REPOSITORY" \
+            --published-at "$PUBLISHED_AT" \
+            --previous "$pages/updates/$CHANNEL/latest.json" \
+            --output "$RUNNER_TEMP/latest.json"
+          install -d -m 0755 "$pages/updates/$CHANNEL"
+          install -m 0644 "$RUNNER_TEMP/latest.json" "$pages/updates/$CHANNEL/latest.json"
+          touch "$pages/.nojekyll"
+          if [ ! -f "$pages/index.html" ] \
+            || grep -Fq 'Nebula signed release metadata.' "$pages/index.html" \
+            || grep -Fq 'Nebula signed update manifests.' "$pages/index.html"; then
+            install -m 0644 index.html "$pages/index.html"
+          fi
+          if [ ! -d "$pages/images" ]; then
+            cp -a images "$pages/images"
+          fi
+          (
+            cd "$pages"
+            git config user.name github-actions[bot]
+            git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+            git add .nojekyll index.html images "updates/$CHANNEL/latest.json"
+            if ! git diff --cached --quiet; then
+              git commit -m "Publish $RELEASE_TAG $CHANNEL updater manifest"
+              git push origin HEAD:gh-pages
+            fi
+          )
+          install -d -m 0755 "$RUNNER_TEMP/pages-upload"
+          rsync -a --exclude=.git "$pages/" "$RUNNER_TEMP/pages-upload/"
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - name: Upload the complete Pages source
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: ${{ runner.temp }}/pages-upload
+
+  deploy:
+    needs: manifest
+    runs-on: ubuntu-22.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy signed update manifests
+        id: deployment
+        uses: actions/deploy-pages@cd2ce8fcbc39b97be8ca5fce6e763baed58fa128 # v5.0.0
+
+  record-desktop-release:
+    needs: [manifest, deploy]
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: read
+      deployments: write
+    # Preserve the environment gate while recording the exact release tag below.
+    environment:
+      name: desktop-release
+      deployment: false
+    steps:
+      - name: Record published desktop release after updater deployment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.event.release.tag_name || inputs.release_tag }}
+        run: |
+          set -euo pipefail
+          version="${RELEASE_TAG#nebula-v}"
+          release="$(gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json tagName,isDraft,publishedAt,assets)"
+          jq -e \
+            --arg tag "$RELEASE_TAG" \
+            --arg app "Nebula-$version-linux-x86_64.AppImage" \
+            --arg deb "Nebula-$version-linux-x86_64.deb" \
+            --arg sums SHA256SUMS-linux-x64.txt \
+            '.tagName == $tag and .isDraft == false and (.publishedAt != null) and
+             ([.assets[].name] | index($app) != null and index($deb) != null and index($sums) != null)' \
+            <<<"$release" >/dev/null
+          release_commit="$(gh api "repos/$GITHUB_REPOSITORY/commits/$RELEASE_TAG" --jq .sha)"
+          deployment="$(gh api -X POST "repos/$GITHUB_REPOSITORY/deployments" \
+            -f ref="$RELEASE_TAG" \
+            -f environment=desktop-release \
+            -F auto_merge=false \
+            -f description="Published $RELEASE_TAG after updater deployment")"
+          test "$(jq -r .sha <<<"$deployment")" = "$release_commit"
+          deployment_id="$(jq -r .id <<<"$deployment")"
+          release_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/tag/$RELEASE_TAG"
+          run_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          state="$(gh api -X POST "repos/$GITHUB_REPOSITORY/deployments/$deployment_id/statuses" \
+            -f state=success \
+            -f environment_url="$release_url" \
+            -f log_url="$run_url" \
+            -f description="Published $RELEASE_TAG and its updater manifest" --jq .state)"
+          test "$state" = success

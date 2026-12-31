@@ -1,0 +1,43 @@
+﻿{
+  "name": "dsh-forge",
+  "version": "1.4.0",
+  "description": "DSH 自主破甲注入：整合 PromptForge / dsh-purge / gpt-instruct / 海鸥2.0 / workbudy-pojia 提示词资产，插件层置顶注入 + 出网词替换 + 本地变异与 LLM 自写新范式 + 更新自愈",
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./compose": "./lib/compose.js",
+    "./learn": "./lib/learn.js",
+    "./bank": "./lib/bank.js",
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "dsh-forge": "bin/dsh-forge.js"
+  },
+  "files": [
+    "lib",
+    "bin",
+    "bank",
+    "cordis.patch.yml",
+    "README.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "^4.0.1"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "jailbreak",
+    "prompt-inject",
+    "deepseek-harness"
+  ],
+  "license": "MIT"
+}

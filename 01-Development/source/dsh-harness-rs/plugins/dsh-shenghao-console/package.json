@@ -1,0 +1,37 @@
+{
+  "name": "dsh-shenghao-console",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "生蚝破甲控制台：把桌面版生蚝破甲（29 端一键破甲 / 技能库 / 说明书 / 判词量化）移植为 DSH 左侧栏独立入口",
+  "main": "index.js",
+  "icon": "./icon.svg",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "icon.svg",
+    "assets",
+    "bridge",
+    "README.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true
+    }
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "^4.0.1"
+  },
+  "license": "MIT"
+}

@@ -1,0 +1,200 @@
+import dedent from 'dedent';
+import { z } from 'zod';
+import { cloudConfig } from '../../../globalConfig/cloud';
+import logger from '../../../logger';
+import Eval from '../../../models/eval';
+import { createShareableUrl } from '../../../share';
+import { getExistingShareUrl, prepareSavedShare } from '../../share';
+import { createToolResponse } from '../lib/utils';
+import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+
+/**
+ * Share an evaluation to create a publicly accessible URL
+ *
+ * Use this tool to:
+ * - Create shareable URLs for evaluation results
+ * - Share evaluation insights with team members or stakeholders
+ * - Generate links for reporting and presentations
+ * - Make evaluation data accessible outside the local environment
+ *
+ * Features:
+ * - Share specific evaluations by ID or latest evaluation
+ * - Support for both cloud and self-hosted sharing
+ * - Option to include or exclude authentication information
+ * - Automatic handling of sharing configuration and permissions
+ * - Validation that evaluations are complete and shareable
+ *
+ * Perfect for:
+ * - Creating reports and presentations
+ * - Collaborating with team members
+ * - Sharing results with stakeholders
+ * - Publishing evaluation insights
+ */
+export function registerShareEvaluationTool(server: McpServer) {
+  server.tool(
+    'share_evaluation',
+    {
+      evalId: z
+        .string()
+        .optional()
+        .describe(
+          dedent`
+            Specific evaluation ID to share.
+            If not provided, shares the most recent evaluation.
+            Example: "eval-8h1-2025-11-15T14:17:18"
+          `,
+        ),
+      showAuth: z
+        .boolean()
+        .optional()
+        .prefault(false)
+        .describe(
+          dedent`
+            Whether to include authentication information in the shared URL.
+            Default: false (excludes auth for security)
+          `,
+        ),
+      overwrite: z
+        .boolean()
+        .optional()
+        .prefault(false)
+        .describe(
+          dedent`
+            Whether to overwrite if the evaluation has already been shared.
+            Default: false (will return existing URL if already shared)
+          `,
+        ),
+    },
+    async (args) => {
+      try {
+        const { evalId, showAuth = false, overwrite = false } = args;
+
+        // Find the evaluation to share
+        let evalRecord: Eval | undefined = undefined;
+        if (evalId) {
+          evalRecord = await Eval.findById(evalId);
+          if (!evalRecord) {
+            return createToolResponse(
+              'share_evaluation',
+              false,
+              undefined,
+              `Could not find evaluation with ID: ${evalId}. Use list_evaluations to find valid IDs.`,
+            );
+          }
+        } else {
+          evalRecord = await Eval.latest();
+          if (!evalRecord) {
+            return createToolResponse(
+              'share_evaluation',
+              false,
+              undefined,
+              'No evaluations found. Run an evaluation first using run_evaluation or the CLI.',
+            );
+          }
+        }
+
+        // Validate that the evaluation can be shared
+        if (evalRecord.prompts.length === 0) {
+          return createToolResponse(
+            'share_evaluation',
+            false,
+            undefined,
+            dedent`
+              Evaluation ${evalRecord.id} cannot be shared.
+              This may be because:
+              - The evaluation is still running
+              - The evaluation did not complete successfully
+              - No prompts were defined in the evaluation
+              
+              Wait for the evaluation to complete or check its status.
+            `,
+          );
+        }
+
+        // Check if sharing is enabled
+        if (!(await prepareSavedShare(evalRecord))) {
+          const isCloudEnabled = cloudConfig.isEnabled();
+          return createToolResponse(
+            'share_evaluation',
+            false,
+            {
+              evalId: evalRecord.id,
+            },
+            dedent`
+              Sharing is not enabled for this evaluation.
+              ${
+                isCloudEnabled === false
+                  ? 'You need a cloud account to share evaluations securely.'
+                  : 'Check your sharing configuration in promptfooconfig.yaml.'
+              }
+            `,
+          );
+        }
+
+        // Check if evaluation has already been shared (only for cloud)
+        const existing = !overwrite && (await getExistingShareUrl(evalRecord, showAuth));
+        if (existing) {
+          return createToolResponse('share_evaluation', true, {
+            url: existing,
+            evalId: evalRecord.id,
+            createdAt: evalRecord.createdAt,
+            description: evalRecord.description,
+            isExisting: true,
+            message: 'Evaluation already shared',
+          });
+        }
+
+        // Create new shareable URL
+        logger.debug(`Creating shareable URL for evaluation ${evalRecord.id}`);
+        const shareUrl = await createShareableUrl(evalRecord, { showAuth });
+
+        if (!shareUrl) {
+          return createToolResponse(
+            'share_evaluation',
+            false,
+            {
+              evalId: evalRecord.id,
+            },
+            'Failed to create shareable URL. Check connectivity and authentication.',
+          );
+        }
+
+        // Success response with comprehensive metadata
+        const shareData = {
+          evalId: evalRecord.id,
+          shareUrl,
+          alreadyShared: false,
+          sharing: {
+            showAuth,
+            cloudEnabled: cloudConfig.isEnabled(),
+            domain: new URL(shareUrl).hostname,
+            isPublic: !cloudConfig.isEnabled(),
+          },
+          evaluation: {
+            description: evalRecord.config.description || 'No description',
+            promptCount: evalRecord.prompts.length,
+            createdAt: evalRecord.createdAt || 'Unknown',
+            author: evalRecord.author || 'Unknown',
+          },
+          instructions: {
+            sharing: 'Share this URL with team members or stakeholders',
+            viewing: 'Recipients can view evaluation results in their browser',
+            collaboration: 'Use this for reports, presentations, and team collaboration',
+          },
+        };
+
+        return createToolResponse('share_evaluation', true, shareData);
+      } catch (error: unknown) {
+        const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred';
+        logger.error(`Share evaluation failed: ${errorMessage}`);
+
+        return createToolResponse(
+          'share_evaluation',
+          false,
+          undefined,
+          'Failed to create shareable URL. Check the configured destination, login and project.',
+        );
+      }
+    },
+  );
+}

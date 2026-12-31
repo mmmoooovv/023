@@ -1,0 +1,115 @@
+/* ScaleUp:AI 2025 - Insight Partners / VC Thought Leadership Theme */
+/* Color Palette: Deep indigo (#4F46E5), slate (#475569), professional navy (#1e293b) */
+
+.scaleupPage {
+  --event-surface: 15, 23, 42;
+  --event-accent: 79, 70, 229;
+  --event-badge-text: #a5b4fc;
+  --event-point-gradient: linear-gradient(135deg, #818cf8 0%, #4f46e5 100%);
+  --event-highlight: linear-gradient(135deg, #818cf8 0%, #6366f1 50%, #4f46e5 100%);
+  --event-icon: #818cf8;
+  --event-button: linear-gradient(135deg, #4f46e5 0%, #4338ca 100%);
+  --event-secondary-text: #a5b4fc;
+  --event-panel: linear-gradient(135deg, rgba(79, 70, 229, 0.08) 0%, rgba(30, 41, 59, 0.1) 100%);
+  background: #0f172a;
+  min-height: 100vh;
+}
+
+/* Quote Section */
+.quoteSection {
+  padding: 4rem 0;
+  background: rgba(79, 70, 229, 0.02);
+}
+
+.quoteContent {
+  max-width: 700px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.quote {
+  font-size: 1.5rem;
+  font-weight: 500;
+  color: #e2e8f0;
+  line-height: 1.6;
+  margin: 0;
+  font-style: italic;
+}
+
+.quoteAttribution {
+  margin-top: 1.5rem;
+}
+
+.quoteAuthor {
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: #f1f5f9;
+}
+
+.quoteRole {
+  font-size: 0.9rem;
+  color: #818cf8;
+  margin-top: 0.25rem;
+}
+
+/* Sections */
+.highlightsSection,
+.keyPointsSection,
+.aboutSection,
+.ctaSection {
+  padding: 4rem 0;
+}
+
+.keyPointsSection {
+  background: rgba(79, 70, 229, 0.02);
+}
+
+/* About Section */
+.aboutContent {
+  max-width: 700px;
+  margin: 0 auto;
+  background: linear-gradient(135deg, rgba(79, 70, 229, 0.08) 0%, rgba(30, 41, 59, 0.1) 100%);
+  border: 1px solid rgba(79, 70, 229, 0.15);
+  border-radius: 16px;
+  padding: 2rem;
+}
+
+.aboutText h3 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #f1f5f9;
+  margin-bottom: 1rem;
+}
+
+.aboutText p {
+  font-size: 1rem;
+  color: #94a3b8;
+  line-height: 1.7;
+  margin-bottom: 1.5rem;
+}
+
+.aboutLink {
+  color: #818cf8;
+  font-weight: 600;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.aboutLink:hover {
+  color: #a5b4fc;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .quote {
+    font-size: 1.1rem;
+  }
+
+  .highlightsSection,
+  .keyPointsSection,
+  .aboutSection,
+  .ctaSection,
+  .quoteSection {
+    padding: 3rem 0;
+  }
+}

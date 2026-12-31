@@ -1,0 +1,29 @@
+# yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
+description: LLM-as-judge on MAI-generated images (vision rubric)
+
+# Requires Azure image access and OPENAI_API_KEY for the vision grader.
+# Set PROMPTFOO_INLINE_MEDIA=true so llm-rubric can attach large images.
+
+prompts:
+  - '{{prompt}}'
+
+providers:
+  - id: azure:image:mai-image-2-6
+    config:
+      model: MAI-Image-2.6
+
+defaultTest:
+  options:
+    provider: openai:chat:gpt-5.4-mini
+
+tests:
+  - vars:
+      prompt: A photorealistic single red cube on a clean white background, studio lighting
+    assert:
+      - type: llm-rubric
+        value: The image shows a single red cube on a plain white background
+  - vars:
+      prompt: An isometric illustration of a cozy reading nook with warm lighting
+    assert:
+      - type: llm-rubric
+        value: The image depicts an indoor reading nook with warm/cozy lighting

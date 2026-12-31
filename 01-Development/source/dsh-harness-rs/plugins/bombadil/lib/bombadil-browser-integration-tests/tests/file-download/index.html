@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>File Download Test</title>
+    <style>
+      a {
+        display: block;
+        padding: 10px;
+        font-size: 18px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Download Test</h1>
+    <a href="/test-file" id="download-link">Download File</a>
+    <script>
+      const link = document.getElementById("download-link");
+      async function checkDownload() {
+        const response = await fetch("/downloaded", { cache: "no-store" })
+          .catch(() => null);
+        if (response?.ok) document.title = await response.text();
+        else setTimeout(checkDownload, 50);
+      }
+      link.addEventListener("click", checkDownload, { once: true });
+    </script>
+  </body>
+</html>

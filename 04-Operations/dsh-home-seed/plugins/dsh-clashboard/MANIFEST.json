@@ -1,0 +1,141 @@
+{
+  "version": "0.1.1",
+  "at": 1793128421430,
+  "files": [
+    {
+      "path": "backup.mjs",
+      "bytes": 6015,
+      "sha256": "bbb5103b2af2d871"
+    },
+    {
+      "path": "client.js",
+      "bytes": 100953,
+      "sha256": "002836a7be18002c"
+    },
+    {
+      "path": "cordis.patch.yml",
+      "bytes": 71,
+      "sha256": "3a25decd4aebca09"
+    },
+    {
+      "path": "diagnose.mjs",
+      "bytes": 6794,
+      "sha256": "f36df7bfc088fd39"
+    },
+    {
+      "path": "icon.svg",
+      "bytes": 476,
+      "sha256": "ece5dc3075ead566"
+    },
+    {
+      "path": "index.js",
+      "bytes": 11848,
+      "sha256": "760eff1a16b8f400"
+    },
+    {
+      "path": "install.mjs",
+      "bytes": 5092,
+      "sha256": "d8d9269d9e8abe4e"
+    },
+    {
+      "path": "lib/controller.js",
+      "bytes": 15127,
+      "sha256": "b8b25e4c2d5fe81d"
+    },
+    {
+      "path": "lib/engine.js",
+      "bytes": 12052,
+      "sha256": "a2a10fef006b8f91"
+    },
+    {
+      "path": "lib/profiles.js",
+      "bytes": 7330,
+      "sha256": "298d06707c0a703b"
+    },
+    {
+      "path": "lib/sysproxy.ps1",
+      "bytes": 3995,
+      "sha256": "5cca840f3474d038"
+    },
+    {
+      "path": "lib/system.js",
+      "bytes": 3419,
+      "sha256": "e82eff65d51f1ac0"
+    },
+    {
+      "path": "lib/verge.js",
+      "bytes": 8347,
+      "sha256": "a3f6ee1b768fd81a"
+    },
+    {
+      "path": "lib/yaml.js",
+      "bytes": 8473,
+      "sha256": "85029d99b4ba15f8"
+    },
+    {
+      "path": "locale/en.json",
+      "bytes": 218,
+      "sha256": "34c0bfa68c6209e6"
+    },
+    {
+      "path": "locale/zh.json",
+      "bytes": 240,
+      "sha256": "4e8144b0f0a3c3f3"
+    },
+    {
+      "path": "package.json",
+      "bytes": 927,
+      "sha256": "e35ca35ae58d3e1e"
+    },
+    {
+      "path": "preview.html",
+      "bytes": 262838,
+      "sha256": "f368e09bc8cfd41f"
+    },
+    {
+      "path": "README.md",
+      "bytes": 14270,
+      "sha256": "903028308d623862"
+    },
+    {
+      "path": "test/build-preview.mjs",
+      "bytes": 5194,
+      "sha256": "7fc1b181d0b3cf94"
+    },
+    {
+      "path": "test/dump-fixture.mjs",
+      "bytes": 5570,
+      "sha256": "8865c8ec6bb72b30"
+    },
+    {
+      "path": "test/engine.test.mjs",
+      "bytes": 9616,
+      "sha256": "78e8f8d69b7267bf"
+    },
+    {
+      "path": "test/fixture-view.mjs",
+      "bytes": 1556,
+      "sha256": "307bf58bbf189bf5"
+    },
+    {
+      "path": "test/fixture.json",
+      "bytes": 15146,
+      "sha256": "8e8143346cfa35d0"
+    },
+    {
+      "path": "test/probe.mjs",
+      "bytes": 10181,
+      "sha256": "a0fc80098ae0cad0"
+    },
+    {
+      "path": "test/render.mjs",
+      "bytes": 15721,
+      "sha256": "1dcf3caa75e2b3ee"
+    },
+    {
+      "path": "test/yaml.real.test.mjs",
+      "bytes": 940,
+      "sha256": "339598c1bc83e7d3"
+    }
+  ]
+}

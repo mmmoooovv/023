@@ -1,0 +1,17 @@
+# yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
+description: Inline Python assertion checks
+sharing: false
+prompts:
+  - '{{fixture}}'
+providers:
+  - echo
+tests:
+  - vars: { fixture: yellow banana }
+    assert:
+      - type: python
+        value: "'banana' in output.casefold()"
+  - vars: { fixture: yellow banana }
+    assert:
+      - type: python
+        value: "1.0 if 'yellow' in output.casefold() else 0.0"
+        threshold: 0.75

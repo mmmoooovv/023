@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Clash 控制台",
+    "description": "左侧栏入口加全宽面板：读取 Clash Verge / mihomo 的真实内核状态，管理节点切换、出站模式、订阅、连接、规则、日志与流量。"
+  }
+}

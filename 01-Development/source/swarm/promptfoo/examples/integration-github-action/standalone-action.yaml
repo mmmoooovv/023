@@ -1,0 +1,36 @@
+name: Promptfoo smoke test
+
+on: workflow_dispatch
+
+permissions: {}
+
+jobs:
+  authored-fixture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Set up Node.js
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+
+      - name: Evaluate a reviewed synthetic fixture
+        env:
+          PROMPTFOO_DISABLE_UPDATE: 'true'
+          PROMPTFOO_DISABLE_TELEMETRY: 'true'
+          PROMPTFOO_DISABLE_SHARING: 'true'
+        shell: bash
+        run: |
+          cat > "$RUNNER_TEMP/authored-echo.yaml" <<'CONFIG'
+          description: Authored CI marker
+          sharing: false
+          prompts:
+            - CI_DEMO_MARKER
+          providers:
+            - echo
+          tests:
+            - assert:
+                - type: equals
+                  value: CI_DEMO_MARKER
+          CONFIG
+          npx --yes promptfoo@0.128.0 eval -c "$RUNNER_TEMP/authored-echo.yaml" --no-share --no-cache --no-write

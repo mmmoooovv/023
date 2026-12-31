@@ -1,0 +1,12 @@
+{
+  "name": "muse-local",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Muse 本地版：从零重写的离线优先桌面 AI 助手，无登录、不连接 Meta 后端",
+  "type": "module",
+  "main": "server.mjs",
+  "scripts": {
+    "start": "node server.mjs --open",
+    "serve": "node server.mjs"
+  }
+}

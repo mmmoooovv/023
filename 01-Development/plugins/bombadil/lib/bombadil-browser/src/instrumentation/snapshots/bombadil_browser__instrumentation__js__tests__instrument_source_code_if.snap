@@ -1,0 +1,22 @@
+---
+source: lib/bombadil-browser/src/instrumentation/js.rs
+expression: snapshot(source_text)
+---
+globalThis.__bombadil__ = globalThis.__bombadil__ || {
+	hits: new globalThis.Set(),
+	hits_cache: new globalThis.Int32Array(65536).fill(-1)
+};
+let x;
+function example(a, b) {
+	if (a) {
+		__bombadil__.hits_cache[53351] === 1447678055 || (__bombadil__.hits_cache[53351] = 1447678055, __bombadil__.hits.add(1447678055));
+		x = b;
+	} else {
+		__bombadil__.hits_cache[38372] === 1015584228 || (__bombadil__.hits_cache[38372] = 1015584228, __bombadil__.hits.add(1015584228));
+	}
+}
+console.log(example(true, 1));
+
+---- blocks ----
+1447678055  /test.js:4:23  example
+1015584228  /test.js:4:16  example

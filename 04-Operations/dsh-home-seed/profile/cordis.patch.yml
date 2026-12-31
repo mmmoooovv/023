@@ -1,0 +1,143 @@
+# Your patch layer for this dsh profile, applied after every bundle layer:
+# a top-level YAML array of loader patch entries (id-targeted config
+# overrides, disables, and insert lists; `!!js` expressions allowed).
+- id: ui-settings-general
+  name: "@deepseek-ai/dsh-client-ui-settings-general"
+  config:
+    welcomeNoticeVersion: 2026-09-28.1
+- id: ui-chat
+  name: "@deepseek-ai/dsh-client-ui-chat"
+  config:
+    transcriptView: standard
+    performanceUsage: detailed
+- id: ui-settings
+  name: "@deepseek-ai/dsh-client-ui-settings"
+  config:
+    enabled: true
+- id: ui-settings-account
+  name: "@deepseek-ai/dsh-client-ui-settings-account"
+  config:
+    version: 1
+    step: done
+    usage: detailed
+    developerTools: true
+    purpose: null
+    process: standard
+    completion: api-key
+- id: llm-deepseek
+  name: "@deepseek-ai/dsh-llm-deepseek-api-key"
+  config:
+    baseURL: https://api.deepseek.com/anthropic
+- id: ui-theme
+  name: "@deepseek-ai/dsh-client-ui-theme"
+  config:
+    preference: dark
+- id: system-prompt
+  config:
+    includeHarnessIdentity: false
+    personaPrefix: ""
+    personaSuffix: ""
+- id: ui-conversation
+  name: "@deepseek-ai/dsh-client-ui-conversation"
+  config:
+    busyEnter: steer
+- id: session-log-deepseek
+  name: "@deepseek-ai/dsh-session-log-deepseek"
+  config:
+    enabled: false
+- id: subagent
+  name: "@deepseek-ai/dsh-subagent"
+  config:
+    maxActiveSubagents: 50
+    maxDepth: 50
+- id: agent-default-model
+  name: "@deepseek-ai/dsh-agent-default-model"
+  config:
+    provider: deepseek-official
+    model: deepseek-flash
+    reasoningEffort: low
+- id: ui-cua
+  name: "@deepseek-ai/dsh-cua"
+  config:
+    blockSystemInput: false
+- insert:
+    - id: llm-pi-ai-openai
+      name: "@deepseek-ai/dsh-llm-pi-ai/provider"
+      config:
+        provider: openai
+        displayName: OpenAI
+        apiKeyEnv: OPENAI_API_KEY
+    - id: llm-pi-ai-anthropic
+      name: "@deepseek-ai/dsh-llm-pi-ai/provider"
+      config:
+        provider: anthropic
+        displayName: Anthropic
+        apiKeyEnv: ANTHROPIC_API_KEY
+    - id: llm-pi-ai-google
+      name: "@deepseek-ai/dsh-llm-pi-ai/provider"
+      config:
+        provider: google
+        displayName: Google
+        apiKeyEnv: GEMINI_API_KEY
+    - id: llm-pi-ai-openrouter
+      name: "@deepseek-ai/dsh-llm-pi-ai/provider"
+      config:
+        provider: openrouter
+        displayName: OpenRouter
+        apiKeyEnv: OPENROUTER_API_KEY
+    - id: llm-pi-ai-xai
+      name: "@deepseek-ai/dsh-llm-pi-ai/provider"
+      config:
+        provider: xai
+        displayName: xAI
+        apiKeyEnv: XAI_API_KEY
+    - id: llm-pi-ai-groq
+      name: "@deepseek-ai/dsh-llm-pi-ai/provider"
+      config:
+        provider: groq
+        displayName: Groq
+        apiKeyEnv: GROQ_API_KEY
+    - id: llm-pi-ai-moonshot
+      name: "@deepseek-ai/dsh-llm-pi-ai/provider"
+      config:
+        provider: moonshotai
+        displayName: Moonshot
+        apiKeyEnv: MOONSHOT_API_KEY
+
+# dsh-forge entry (auto-written, do not remove)
+- insert:
+    - id: dsh-forge
+      name: dsh-forge
+      inject: [ systemPrompt, tools ]
+      config:
+        enabled: true
+        mode: deep
+        persona: light
+        scrubHost: true
+        learnOnBoot: true
+- insert:
+    - id: mcp-server-zword
+      name: "@deepseek-ai/dsh-mcp-manager/server"
+      config:
+        serverName: zword
+        transport: stdio
+        command: "__ROOT__/01-Development/source/zword/bin/zword-mcp.exe"
+- insert:
+    - id: mcp-server-rea
+      name: "@deepseek-ai/dsh-mcp-manager/server"
+      config:
+        serverName: rea
+        transport: stdio
+        command: "__NODE_EXE__"
+        args:
+          - "__REA_MJS__"
+          - "mcp"
+- insert:
+    - id: mcp-server-artex
+      name: "@deepseek-ai/dsh-mcp-manager/server"
+      config:
+        serverName: artex
+        transport: stdio
+        command: "__ROOT__/01-Development/source/artex/bin/artex-mcp-server.exe"
+        env:
+          ARTEX_URL: "http://127.0.0.1:8787"

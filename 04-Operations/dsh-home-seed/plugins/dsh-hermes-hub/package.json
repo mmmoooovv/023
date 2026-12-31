@@ -1,0 +1,59 @@
+{
+  "name": "dsh-hermes-hub",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Hermes × Codex 模块中枢（独立存储）：Hermes 六个模块改成读写插件自己的 SQLite，导入一次后删掉 Hermes 也能用；Codex 侧直读 ~/.codex/*.sqlite 并复现 apply_patch / 审批沙箱 / 会话 / 用量等能力",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "lib",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.md"
+  ],
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "cordis",
+    "hermes",
+    "codex",
+    "dashboard",
+    "module-hub"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=22",
+    "dsh": ">=0.2.0-0"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": ">=4.0.1",
+    "@deepseek-ai/schemastery": ">=3.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@deepseek-ai/cordis": {
+      "optional": true
+    },
+    "@deepseek-ai/schemastery": {
+      "optional": true
+    }
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true
+    }
+  }
+}

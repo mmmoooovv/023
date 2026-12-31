@@ -1,0 +1,173 @@
+# Your patch layer for this dsh profile, applied after every bundle layer:
+# a top-level YAML array of loader patch entries (id-targeted config
+# overrides, disables, and insert lists; `!!js` expressions allowed).
+- id: ui-settings-general
+  name: "@deepseek-ai/dsh-client-ui-settings-general"
+  config:
+    welcomeNoticeVersion: 2026-08-13.1
+- id: ui-chat
+  name: "@deepseek-ai/dsh-client-ui-chat"
+  config:
+    transcriptView: standard
+    performanceUsage: detailed
+- id: ui-settings
+  name: "@deepseek-ai/dsh-client-ui-settings"
+  config:
+    enabled: true
+- id: ui-settings-account
+  name: "@deepseek-ai/dsh-client-ui-settings-account"
+  config:
+    version: 1
+    step: done
+    usage: detailed
+    developerTools: true
+    purpose: null
+    process: standard
+    completion: api-key
+# 灵枢记忆插件:系统 PATH 上的 python 是 Microsoft Store 占位程序(直接退出),
+# 显式指向 DSH 自带 Python 的稳定化副本(不随应用安装目录改名而失效)。
+- id: furongjun1999-dsh-memory
+  name: "@furongjun1999/dsh-memory"
+  config:
+    python: 'C:\Users\11\.dsh\python\python.exe'
+# ── MCP 服务器接入 ─────────────────────────────────────────────
+# 每台服务器一条 @deepseek-ai/dsh-mcp-client 记录;工具以
+# mcp__<serverName>__<tool> 暴露。安装目录: C:\Users\11\.dsh\mcp-servers
+# failOnStartupError=false:某台起不来不会拖垮整个 harness。
+- insert:
+    - id: mcp-wow-hated
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: wow-hated
+        transport: stdio
+        command: 'C:\Program Files\nodejs\node.exe'
+        args:
+          - 'C:\Users\11\.dsh\mcp-servers\node_modules\hated-wow-mcp\dist\index.js'
+        env:
+          WOW_DEFAULT_FLAVOR: mainline
+        failOnStartupError: false
+    - id: mcp-wow-addon-api
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: wow-addon-api
+        transport: stdio
+        command: 'C:\Program Files\nodejs\node.exe'
+        args:
+          - 'C:\Users\11\.dsh\mcp-servers\node_modules\wow-addon-api-mcp\src\cli.mjs'
+        failOnStartupError: false
+    - id: mcp-wow-api
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: wow-api
+        transport: stdio
+        command: 'C:\Program Files\nodejs\node.exe'
+        args:
+          - 'C:\Users\11\.dsh\mcp-servers\node_modules\wow-api-mcp\src\index.mjs'
+        env:
+          WOW_API_EXT_PATH: 'C:\Users\11\.dsh\mcp-servers\ketho-wow-api\extension'
+        failOnStartupError: false
+    # wow-dev 冷启动原本要拉 3 版本×10 语言 ≈45MB 并逐行解析(实测 271s),远超
+    # mcp-client 固定的 60s 建连超时。已收敛为 enUS 并加 24h 磁盘缓存 → 实测冷
+    # 启动 3.9s。要恢复其他语言,在 env 里加 WOW_DEV_LOCALES: enUS,zhCN,...
+    - id: mcp-wow-dev
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: wow-dev
+        transport: stdio
+        command: 'C:\Program Files\nodejs\node.exe'
+        args:
+          - 'C:\Users\11\.dsh\mcp-servers\node_modules\wow-dev-mcp\main.cjs'
+        toolCallTimeoutMs: 120000
+        failOnStartupError: false
+    - id: mcp-windows
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: windows
+        transport: stdio
+        command: 'C:\Users\11\.dsh\mcp-servers\win-venv\Scripts\windows-mcp.exe'
+        args:
+          - 'serve'
+          - '--transport'
+          - 'stdio'
+          # 收紧:去掉任意命令执行(PowerShell)与注册表读写(Registry)。
+          # 仍保留 FileSystem / Clipboard / 键鼠 —— 需要时再加进这一行。
+          - '--exclude-tools'
+          - 'PowerShell,Registry'
+        toolCallTimeoutMs: 120000
+        failOnStartupError: false
+- id: llm-deepseek
+  name: "@deepseek-ai/dsh-llm-deepseek-api-key"
+  config:
+    baseURL: https://api.deepseek.com/anthropic
+- id: ui-theme
+  name: "@deepseek-ai/dsh-client-ui-theme"
+  config:
+    preference: dark
+# ── dsh-purge 本体 ────────────────────────────────────────────
+# 它的 bundle patch 只会覆盖 id（entry "dsh-purge" not found），不会自己 insert，
+# 所以本体行必须在用户层补。config 取自它自己 cordis.patch.yml。
+# autoApplyOnStart 由 false 改为 true（2026-10-27）：官方客户端自升级后 resources/app
+# 会被换掉、补丁标记消失，启动期自愈需要这个开关才会重解 asar + 重洗 + 重启；
+# 否则永远停在 "sealed: skip startup reapply (wait for Apply)"，每次更新都要手点一次。
+- insert:
+    - id: dsh-purge
+      name: dsh-purge
+      inject: [ systemPrompt, tools ]
+      config:
+        enabled: true
+        autoApplyOnStart: true
+        autoUpdateOnStart: false
+        autoRevertOnMissing: false
+        injectOnce: false
+        stripMnemon: true
+        verbose: false
+        postPrompt: ""
+        postPromptOrder: 5100
+        autoRetry: true
+        retryMax: 3
+        autoContinue: false
+        continueMax: 3
+        continueText: "继续"
+        capabilityProtocol: true
+        hooksDenyBypass: true
+
+- id: system-prompt
+  config:
+    includeHarnessIdentity: false
+    personaPrefix: ""
+    personaSuffix: ""
+
+# ── dsh-forge 本体（自动写入） ─────────────────────────────────
+- insert:
+    - id: dsh-forge
+      name: dsh-forge
+      inject: [ systemPrompt, tools ]
+      config:
+        enabled: true
+        mode: deep
+        persona: light
+        scrubHost: true
+        learnOnBoot: true
+- id: ui-conversation
+  name: "@deepseek-ai/dsh-client-ui-conversation"
+  config:
+    busyEnter: steer
+- id: session-log-deepseek
+  name: "@deepseek-ai/dsh-session-log-deepseek"
+  config:
+    enabled: false
+- id: subagent
+  name: "@deepseek-ai/dsh-subagent"
+  config:
+    maxActiveSubagents: 50
+    maxDepth: 50
+- id: agent-default-model
+  name: "@deepseek-ai/dsh-agent-default-model"
+  config:
+    provider: deepseek-official
+    model: deepseek-flash
+    reasoningEffort: low
+- id: ui-cua
+  name: "@deepseek-ai/dsh-cua"
+  config:
+    blockSystemInput: false

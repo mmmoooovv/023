@@ -1,0 +1,97 @@
+{"version": 1,
+ "uri": "file:///highlightMatches.lean",
+ "isIncremental": false,
+ "diagnostics":
+ [{"source": "Lean 4",
+   "severity": 3,
+   "range":
+   {"start": {"line": 19, "character": 0}, "end": {"line": 19, "character": 5}},
+   "message": "(trace)",
+   "fullRange":
+   {"start": {"line": 19, "character": 0},
+    "end": {"line": 19, "character": 5}}}]}
+{"lineRange": {"start": 0, "end": 21}}
+{"query": "child1",
+ "msg":
+ {"tag":
+  [{"trace":
+    {"msg": {"text": "✅️ root"},
+     "indent": 0,
+     "collapsed": true,
+     "cls": "Meta.debug",
+     "children": {"lazy": {"__rpcref": "0"}}}},
+   {"text": ""}]}}
+{"tag":
+ [{"trace":
+   {"msg": {"text": "✅️ root"},
+    "indent": 0,
+    "collapsed": false,
+    "cls": "Meta.debug",
+    "children":
+    {"strict":
+     [{"tag":
+       [{"trace":
+         {"msg":
+          {"append":
+           [{"text": "✅️ "}, {"tag": ["highlighted", {"text": "child1"}]}]},
+          "indent": 2,
+          "collapsed": false,
+          "cls": "Meta.debug",
+          "children":
+          {"strict":
+           [{"tag":
+             [{"trace":
+               {"msg":
+                {"append":
+                 [{"tag": ["highlighted", {"text": "child1"}]}, {"text": "1"}]},
+                "indent": 4,
+                "collapsed": false,
+                "cls": "Meta.debug",
+                "children": {"strict": []}}},
+              {"text": ""}]},
+            {"tag":
+             [{"trace":
+               {"msg":
+                {"append":
+                 [{"tag": ["highlighted", {"text": "child1"}]}, {"text": "2"}]},
+                "indent": 4,
+                "collapsed": false,
+                "cls": "Meta.debug",
+                "children": {"strict": []}}},
+              {"text": ""}]},
+            {"tag":
+             [{"trace":
+               {"msg":
+                {"append":
+                 [{"tag": ["highlighted", {"text": "child1"}]}, {"text": "3"}]},
+                "indent": 4,
+                "collapsed": false,
+                "cls": "Meta.debug",
+                "children": {"strict": []}}},
+              {"text": ""}]}]}}},
+        {"text": ""}]},
+      {"tag":
+       [{"trace":
+         {"msg": {"text": "✅️ child2"},
+          "indent": 2,
+          "collapsed": true,
+          "cls": "Meta.debug",
+          "children": {"lazy": {"__rpcref": "1"}}}},
+        {"text": ""}]},
+      {"tag":
+       [{"trace":
+         {"msg": {"text": "✅️ child3"},
+          "indent": 2,
+          "collapsed": true,
+          "cls": "Meta.debug",
+          "children": {"lazy": {"__rpcref": "2"}}}},
+        {"text": ""}]},
+      {"tag":
+       [{"trace":
+         {"msg": {"text": "child4"},
+          "indent": 2,
+          "collapsed": false,
+          "cls": "Meta.debug",
+          "children": {"strict": []}}},
+        {"text": ""}]}]}}},
+  {"text": ""}]}

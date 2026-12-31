@@ -1,0 +1,36 @@
+/* RSA 2025 - Enterprise Security Theme */
+/* Color Palette: RSA blue (#0066CC), cyber cyan (#06B6D4), professional navy (#1e3a5f) */
+
+.rsaPage {
+  --event-surface: 10, 15, 26;
+  --event-accent: 6, 182, 212;
+  --event-badge-text: #67e8f9;
+  --event-highlight: linear-gradient(135deg, #06b6d4 0%, #0066cc 100%);
+  --event-icon: #06b6d4;
+  --event-button: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%);
+  --event-secondary: 0, 102, 204;
+  --event-secondary-text: #93c5fd;
+  --event-panel: linear-gradient(135deg, rgba(6, 182, 212, 0.08) 0%, rgba(0, 102, 204, 0.08) 100%);
+  background: #0a0f1a;
+  min-height: 100vh;
+}
+
+/* Sections */
+.recapSection,
+.showcaseSection,
+.ctaSection {
+  padding: 4rem 0;
+}
+
+.recapSection {
+  background: rgba(6, 182, 212, 0.02);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .recapSection,
+  .showcaseSection,
+  .ctaSection {
+    padding: 3rem 0;
+  }
+}

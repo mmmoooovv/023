@@ -1,0 +1,32 @@
+# yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
+description: Azure Claude models
+
+prompts:
+  - 'Explain {{concept}} in simple terms, suitable for a beginner.'
+
+providers:
+  - id: anthropic:messages:claude-opus-5-6
+    config: &foundry
+      apiBaseUrl: '{{env.AZURE_FOUNDRY_ENDPOINT}}/anthropic'
+      apiKeyEnvar: AZURE_FOUNDRY_API_KEY
+      effort: low
+      max_tokens: 4096
+  - id: anthropic:messages:claude-sonnet-5-6
+    config: *foundry
+
+defaultTest:
+  options:
+    provider:
+      id: anthropic:messages:claude-haiku-5-5
+      config: *foundry
+  assert:
+    - type: llm-rubric
+      value: 'The answer accurately explains {{concept}} to a beginner and defines any technical terms it uses.'
+
+tests:
+  - vars:
+      concept: machine learning
+  - vars:
+      concept: blockchain
+  - vars:
+      concept: quantum computing

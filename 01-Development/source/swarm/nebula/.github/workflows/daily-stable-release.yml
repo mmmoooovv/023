@@ -1,0 +1,66 @@
+name: Daily stable Nebula Linux release
+
+on:
+  schedule:
+    - cron: '0 9 * * *'
+      timezone: America/New_York
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: write
+  attestations: read
+
+concurrency:
+  group: daily-stable-nebula-release
+  cancel-in-progress: false
+
+jobs:
+  validate-admin:
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: read
+    steps:
+      - name: Require repository admin for daily release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_ACTOR: ${{ github.actor }}
+          RELEASE_TRIGGERING_ACTOR: ${{ github.triggering_actor }}
+        run: |
+          permission="$(gh api "repos/$GITHUB_REPOSITORY/collaborators/$RELEASE_ACTOR/permission" --jq .permission)"
+          test "$permission" = admin || { echo 'Only repository admins may start a daily release.' >&2; exit 1; }
+          if [ "$RELEASE_TRIGGERING_ACTOR" != "$RELEASE_ACTOR" ]; then
+            permission="$(gh api "repos/$GITHUB_REPOSITORY/collaborators/$RELEASE_TRIGGERING_ACTOR/permission" --jq .permission)"
+            test "$permission" = admin || { echo 'Only repository admins may rerun a daily release.' >&2; exit 1; }
+          fi
+
+  release:
+    if: github.ref == 'refs/heads/main'
+    needs: validate-admin
+    runs-on: ubuntu-22.04
+    # This job prepares a candidate; only publication records a deployment.
+    environment:
+      name: desktop-release
+      deployment: false
+    timeout-minutes: 360
+    steps:
+      - name: Check out current main with release history
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install Python for version and release checks
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: '3.12'
+      - name: Release new green main commits
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY_ID: ${{ github.repository_id }}
+          NEBULA_RELEASE_APP_ID: ${{ vars.NEBULA_RELEASE_APP_ID }}
+          NEBULA_RELEASE_APP_CLIENT_ID: ${{ vars.NEBULA_RELEASE_APP_CLIENT_ID }}
+          NEBULA_RELEASE_APP_INSTALLATION_ID: ${{ vars.NEBULA_RELEASE_APP_INSTALLATION_ID }}
+          NEBULA_RELEASE_APP_SLUG: ${{ vars.NEBULA_RELEASE_APP_SLUG }}
+          NEBULA_RELEASE_APP_BOT_ID: ${{ vars.NEBULA_RELEASE_APP_BOT_ID }}
+          NEBULA_RELEASE_APP_PRIVATE_KEY: ${{ secrets.NEBULA_RELEASE_APP_PRIVATE_KEY }}
+        run: python scripts/daily_stable_release.py

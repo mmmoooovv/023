@@ -1,0 +1,20 @@
+# yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
+description: One Replicate image URL check
+sharing: false
+prompts:
+  - '{{imagePrompt}}'
+providers:
+  - id: replicate:image:black-forest-labs/flux-1.1-pro
+    config:
+      width: 1024
+      height: 1024
+      aspect_ratio: custom
+      output_format: png
+extensions:
+  - file://save-images.cjs:afterEach
+tests:
+  - vars:
+      imagePrompt: Four flat color quadrants, red top left, blue top right, green bottom left, yellow bottom right, no text.
+    assert:
+      - type: javascript
+        value: file://image-url.cjs:check

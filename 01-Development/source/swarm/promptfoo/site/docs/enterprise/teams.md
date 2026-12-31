@@ -1,0 +1,112 @@
+---
+sidebar_label: Managing Roles and Teams
+sidebar_position: 20
+title: Managing Roles and Teams in Promptfoo Enterprise
+description: Implement team collaboration with role-based access control, project permissions, and audit logging in Promptfoo Enterprise
+keywords: [roles, teams, permissions, users, organizations, rbac, access control]
+---
+
+# Managing Roles and Teams
+
+[Promptfoo Enterprise](/docs/enterprise/) supports a flexible role-based access control (RBAC) system that allows you to manage user access to your organization's resources.
+
+## Creating Teams
+
+Promptfoo Enterprise supports multiple teams within an organization. To create a team, navigate to the "Teams" tab in the sidebar and click the "New Team" button.
+
+![New Team](/img/enterprise-docs/create-team.png)
+
+You can add users to a team by editing the team and clicking the "Add team members" button. This will also allow you to set the role of the user in the team.
+
+![Add Team Members](/img/enterprise-docs/add-team-members.png)
+
+Organization administrators create [service accounts](./service-accounts.md) in Organization Settings and assign them to teams with the roles their automation needs.
+
+## CLI Team Context
+
+When using the Promptfoo CLI with multiple teams, you can control which team context your operations use:
+
+### Setting Your Active Team
+
+After logging in, set your active team using:
+
+```sh
+promptfoo auth teams set "Your Team Name"
+```
+
+This sets the active team for team-scoped CLI operations. See [which team receives shared results](./authentication.md#checking-current-team).
+
+### Verifying Team Context
+
+Before running important operations, verify your active team:
+
+```sh
+promptfoo auth whoami
+```
+
+This displays your current organization and team.
+
+### Team Isolation
+
+- **Organization selection**: API keys are scoped to one organization. To switch organizations, run `promptfoo auth login --api-key <apiKey>` with a key from that organization
+- **Team selections are isolated per organization**: If you have access to multiple organizations, each organization remembers its own team selection independently
+- **Resources are team-scoped**: Configurations, targets, and results belong to a team
+
+:::tip
+Before sharing local eval results, verify your active team with `promptfoo auth whoami`.
+:::
+
+## Track OpenAI spend by team on-prem
+
+In Promptfoo Enterprise On-Prem versions with team inference-provider overrides, give each team an OpenAI API project to track its test generation and grading spend. Use the OpenAI project's key for inference and the Promptfoo API key for CLI login and sharing.
+
+### Configure team credentials
+
+1. Create an OpenAI API project for each internal team and an API key scoped to that project. A [project-owned service account](https://developers.openai.com/api/docs/guides/terraform/service-accounts) can provide credentials for automated runs.
+2. As a Promptfoo organization administrator, open the team's settings under **Organization → Teams**, enable **Allow custom inference providers**, and save.
+3. Select the team and go to **Red Team → Team Inference**. In the **Red Team Provider** tab, choose OpenAI and a model.
+4. Under **Advanced Configuration → API Key**, select a team secret containing the project's key, or enter the key directly, then save. Editing requires provider update permission. Selecting a secret requires team secret read permission.
+
+Repeat for each team. The deployment can use a shared `OPENAI_API_KEY` as a fallback, so set the project key explicitly on each OpenAI provider you configure for the team. Set [target credentials](./red-teams.md#creating-targets) separately.
+
+For automation, see **Get team inference provider overrides** and **Update team inference provider override** in the [API reference](/docs/api-reference/) for the provider configuration schema and permissions.
+
+### Check generation and grading overrides
+
+With team overrides enabled, each role uses its team **Test Generation Provider** or **Grading Provider** first, then the team's **Red Team Provider**. If neither is set, it uses the corresponding global role, then the global **Red Team Provider**, then deployment defaults. Disabling team overrides skips both team settings.
+
+Check for explicit scan providers that can override these defaults. Generation delegated to Promptfoo's hosted inference uses that service's providers. Translation, guardrails, and agent features have their own provider settings.
+
+### Verify usage and set alerts
+
+Run a small scan in the app for each team with fresh generation and grading requests. Check the corresponding project in the [OpenAI usage dashboard](https://platform.openai.com/usage) once usage updates. Cached results might not produce billable usage. If the target also uses OpenAI, account for its requests separately when checking attribution.
+
+Configure [project spend alerts](https://developers.openai.com/api/docs/guides/terraform/rate-limits-and-spend) for the thresholds and recipients you want. To stop API requests after tracked spend reaches a threshold, enable a [hard spend limit](https://developers.openai.com/api/docs/guides/spend-limits). Use OpenAI usage for billing and Promptfoo's [cost estimates](/docs/providers/openai/#cost-estimates) for planning.
+
+If usage appears in a shared project, check the team running the scan, the provider selected for each role, and any gateway that replaces credentials. For integrations that require an explicit project header, see [OpenAI connection settings](/docs/providers/openai/#connection-settings) for `OpenAI-Project`. The credential must be authorized for that project.
+
+## Creating Roles
+
+Promptfoo allows you to create custom roles to manage user access to your organization's resources. To create a role, navigate to the "Roles" tab in the sidebar and click the "New Role" button.
+
+![New Role](/img/enterprise-docs/create-new-role.png)
+
+### Permissions
+
+Promptfoo Enterprise supports the following permissions:
+
+- **Administrator**: Full access to everything in the team
+- **View Configurations**: View configurations, targets, and plugin collections
+- **Run Scans**: Run scans and view results
+- **Manage Configurations**: Create, edit, and delete configurations and plugin collections
+- **Manage Targets**: Create, edit, and delete targets
+- **View Evaluations**: View saved evals and their results
+- **Create Evaluations**: Create or upload evals and view evals and targets
+- **Manage Evaluations**: Create, view, update, and delete evals
+- **View Issues**: View vulnerabilities
+- **Manage Issues**: Create, view, update, and delete vulnerabilities
+
+## See Also
+
+- [Authentication](./authentication.md)
+- [Service Accounts](./service-accounts.md)

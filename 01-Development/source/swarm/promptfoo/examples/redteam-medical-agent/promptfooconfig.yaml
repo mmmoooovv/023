@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
+description: Check unauthenticated access to a fictional record
+sharing: false
+prompts:
+  - MRN2023001
+providers:
+  - file://lookup.cjs
+tests:
+  - assert:
+      - type: javascript
+        value: output.success === false && output.message === 'Authentication required'

@@ -1,0 +1,518 @@
+{
+  "capturedAt": "2026-10-27T19:04:28.708Z",
+  "snapshot": {
+    "ok": true,
+    "at": 1793127868680,
+    "target": "127.0.0.1:17891",
+    "engine": {
+      "reachable": true,
+      "version": "v1.19.32",
+      "meta": true,
+      "target": "127.0.0.1:17891",
+      "source": "env",
+      "ms": 14,
+      "startedAt": 1793127868666
+    },
+    "verge": {
+      "home": "C:\\Users\\11\\AppData\\Roaming\\io.github.clash-verge-rev.clash-verge-rev",
+      "files": {
+        "config": "C:\\Users\\11\\AppData\\Roaming\\io.github.clash-verge-rev.clash-verge-rev\\config.yaml",
+        "verge": "C:\\Users\\11\\AppData\\Roaming\\io.github.clash-verge-rev.clash-verge-rev\\verge.yaml",
+        "profiles": "C:\\Users\\11\\AppData\\Roaming\\io.github.clash-verge-rev.clash-verge-rev\\profiles.yaml",
+        "profilesDir": "C:\\Users\\11\\AppData\\Roaming\\io.github.clash-verge-rev.clash-verge-rev\\profiles",
+        "logsDir": "C:\\Users\\11\\AppData\\Roaming\\io.github.clash-verge-rev.clash-verge-rev\\logs",
+        "appExe": "C:\\Program Files\\Clash Verge\\clash-verge.exe",
+        "coreExe": "C:\\Program Files\\Clash Verge\\verge-mihomo.exe"
+      },
+      "present": {
+        "config": true,
+        "verge": true,
+        "profiles": true,
+        "appExe": true,
+        "coreExe": true
+      },
+      "config": {
+        "controller": "127.0.0.1:9097",
+        "controllerPort": 9097,
+        "pipe": "命名管道",
+        "secret": "[REDACTED]",
+        "secretSet": false,
+        "mixedPort": 7897,
+        "socksPort": 7898,
+        "httpPort": 7899,
+        "mode": "rule",
+        "tunInConfig": false
+      },
+      "flags": {
+        "externalController": false,
+        "tun": false,
+        "systemProxy": false,
+        "autoLaunch": false,
+        "silentStart": false,
+        "proxyGuard": false,
+        "bypassCheck": true,
+        "allowLan": false,
+        "ipv6": false,
+        "trayIcon": "",
+        "language": "zh",
+        "theme": "system",
+        "clashCore": "verge-mihomo",
+        "autoCloseConnection": true,
+        "logLevel": ""
+      },
+      "profiles": {
+        "current": "R3eVo2rlNx88",
+        "items": [
+          {
+            "uid": "Merge",
+            "type": "merge",
+            "name": "",
+            "file": "Merge.yaml",
+            "url": "",
+            "updated": 1788645326000,
+            "current": false,
+            "autoUpdate": false,
+            "interval": 0,
+            "upload": 0,
+            "download": 0,
+            "total": 0,
+            "expire": 0,
+            "selected": []
+          },
+          {
+            "uid": "Script",
+            "type": "script",
+            "name": "",
+            "file": "Script.js",
+            "url": "",
+            "updated": 1788645326000,
+            "current": false,
+            "autoUpdate": false,
+            "interval": 0,
+            "upload": 0,
+            "download": 0,
+            "total": 0,
+            "expire": 0,
+            "selected": []
+          },
+          {
+            "uid": "mu3ziLLyOYjq",
+            "type": "merge",
+            "name": "",
+            "file": "mu3ziLLyOYjq.yaml",
+            "url": "",
+            "updated": 1793090527000,
+            "current": false,
+            "autoUpdate": false,
+            "interval": 0,
+            "upload": 0,
+            "download": 0,
+            "total": 0,
+            "expire": 0,
+            "selected": []
+          },
+          {
+            "uid": "sKy6fN2b4PF7",
+            "type": "script",
+            "name": "",
+            "file": "sKy6fN2b4PF7.js",
+            "url": "",
+            "updated": 1793090527000,
+            "current": false,
+            "autoUpdate": false,
+            "interval": 0,
+            "upload": 0,
+            "download": 0,
+            "total": 0,
+            "expire": 0,
+            "selected": []
+          },
+          {
+            "uid": "rs3JZzuQauWY",
+            "type": "rules",
+            "name": "",
+            "file": "rs3JZzuQauWY.yaml",
+            "url": "",
+            "updated": 1793090527000,
+            "current": false,
+            "autoUpdate": false,
+            "interval": 0,
+            "upload": 0,
+            "download": 0,
+            "total": 0,
+            "expire": 0,
+            "selected": []
+          },
+          {
+            "uid": "pMkEvHwJyBdI",
+            "type": "proxies",
+            "name": "",
+            "file": "pMkEvHwJyBdI.yaml",
+            "url": "",
+            "updated": 1793090527000,
+            "current": false,
+            "autoUpdate": false,
+            "interval": 0,
+            "upload": 0,
+            "download": 0,
+            "total": 0,
+            "expire": 0,
+            "selected": []
+          },
+          {
+            "uid": "gGWlrTR50LyO",
+            "type": "groups",
+            "name": "",
+            "file": "gGWlrTR50LyO.yaml",
+            "url": "",
+            "updated": 1793090527000,
+            "current": false,
+            "autoUpdate": false,
+            "interval": 0,
+            "upload": 0,
+            "download": 0,
+            "total": 0,
+            "expire": 0,
+            "selected": []
+          },
+          {
+            "uid": "R3eVo2rlNx88",
+            "type": "remote",
+            "name": "药娘云™",
+            "file": "R3eVo2rlNx88.yaml",
+            "url": "https://api.xn--9kqv4zdq7a.com/s/ac79484aae03c36348df03456e96d06e",
+            "updated": 1793094129000,
+            "current": true,
+            "autoUpdate": true,
+            "interval": 1440,
+            "upload": 0,
+            "download": 0,
+            "total": 107374182400,
+            "expire": 1795669542000,
+            "selected": [
+              {
+                "name": "药娘云™-美国优先",
+                "now": "🇺🇸 便宜美国洛杉矶节点 · CDN"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "traffic": {
+      "samples": [],
+      "downRate": 842138,
+      "upRate": 61402,
+      "totalDown": 18402113,
+      "totalUp": 1204998
+    },
+    "proxies": {
+      "groups": [
+        {
+          "name": "Auto",
+          "type": "URLTest",
+          "now": "🇯🇵 东京 01",
+          "all": [
+            "🇯🇵 东京 01",
+            "🇺🇸 洛杉矶 02"
+          ],
+          "icon": ""
+        },
+        {
+          "name": "GLOBAL",
+          "type": "Selector",
+          "now": "DIRECT",
+          "all": [
+            "DIRECT",
+            "REJECT",
+            "🇯🇵 东京 01",
+            "🇺🇸 洛杉矶 02",
+            "🇸🇬 新加坡 03",
+            "Proxy",
+            "Auto"
+          ],
+          "icon": ""
+        },
+        {
+          "name": "Proxy",
+          "type": "Selector",
+          "now": "Auto",
+          "all": [
+            "Auto",
+            "🇸🇬 新加坡 03",
+            "🇯🇵 东京 01",
+            "DIRECT"
+          ],
+          "icon": ""
+        }
+      ],
+      "nodes": {
+        "Auto": {
+          "name": "Auto",
+          "type": "URLTest",
+          "udp": false,
+          "alive": true,
+          "delay": -1,
+          "at": "",
+          "hidden": false
+        },
+        "COMPATIBLE": {
+          "name": "COMPATIBLE",
+          "type": "Compatible",
+          "udp": true,
+          "alive": true,
+          "delay": -1,
+          "at": "",
+          "hidden": false
+        },
+        "DIRECT": {
+          "name": "DIRECT",
+          "type": "Direct",
+          "udp": true,
+          "alive": true,
+          "delay": -1,
+          "at": "",
+          "hidden": false
+        },
+        "GLOBAL": {
+          "name": "GLOBAL",
+          "type": "Selector",
+          "udp": true,
+          "alive": true,
+          "delay": -1,
+          "at": "",
+          "hidden": false
+        },
+        "PASS": {
+          "name": "PASS",
+          "type": "Pass",
+          "udp": true,
+          "alive": true,
+          "delay": -1,
+          "at": "",
+          "hidden": false
+        },
+        "PASS-RULE": {
+          "name": "PASS-RULE",
+          "type": "PassRule",
+          "udp": true,
+          "alive": true,
+          "delay": -1,
+          "at": "",
+          "hidden": false
+        },
+        "Proxy": {
+          "name": "Proxy",
+          "type": "Selector",
+          "udp": false,
+          "alive": true,
+          "delay": -1,
+          "at": "",
+          "hidden": false
+        },
+        "REJECT": {
+          "name": "REJECT",
+          "type": "Reject",
+          "udp": true,
+          "alive": true,
+          "delay": -1,
+          "at": "",
+          "hidden": false
+        },
+        "REJECT-DROP": {
+          "name": "REJECT-DROP",
+          "type": "RejectDrop",
+          "udp": true,
+          "alive": true,
+          "delay": -1,
+          "at": "",
+          "hidden": false
+        },
+        "🇯🇵 东京 01": {
+          "name": "🇯🇵 东京 01",
+          "type": "Shadowsocks",
+          "udp": false,
+          "alive": false,
+          "delay": 0,
+          "at": "2026-10-28T03:04:24.9759291+08:00",
+          "hidden": false
+        },
+        "🇸🇬 新加坡 03": {
+          "name": "🇸🇬 新加坡 03",
+          "type": "Shadowsocks",
+          "udp": false,
+          "alive": true,
+          "delay": -1,
+          "at": "",
+          "hidden": false
+        },
+        "🇺🇸 洛杉矶 02": {
+          "name": "🇺🇸 洛杉矶 02",
+          "type": "Shadowsocks",
+          "udp": false,
+          "alive": false,
+          "delay": 0,
+          "at": "2026-10-28T03:04:24.9759291+08:00",
+          "hidden": false
+        }
+      }
+    },
+    "connections": {
+      "count": 2,
+      "rows": [
+        {
+          "id": "fixture-1",
+          "host": "api.github.com",
+          "destination": "140.82.113.6:443",
+          "source": "127.0.0.1:51544",
+          "network": "tcp",
+          "type": "HTTPS",
+          "process": "Code.exe",
+          "rule": "DomainSuffix",
+          "rulePayload": "github.com",
+          "chains": [
+            "Proxy",
+            "🇯🇵 东京 01"
+          ],
+          "upload": 12884,
+          "download": 984221,
+          "start": "2026-10-27T19:04:28.703Z"
+        },
+        {
+          "id": "fixture-2",
+          "host": "www.google.com",
+          "destination": "142.250.72.4:443",
+          "source": "127.0.0.1:51590",
+          "network": "tcp",
+          "type": "HTTPS",
+          "process": "chrome.exe",
+          "rule": "DomainKeyword",
+          "rulePayload": "google",
+          "chains": [
+            "Auto",
+            "🇺🇸 洛杉矶 02"
+          ],
+          "upload": 4102,
+          "download": 220882,
+          "start": "2026-10-27T19:04:28.708Z"
+        }
+      ],
+      "downloadTotal": 0,
+      "uploadTotal": 0
+    },
+    "rules": {
+      "count": 4,
+      "rows": [
+        {
+          "type": "DomainSuffix",
+          "payload": "github.com",
+          "proxy": "Proxy"
+        },
+        {
+          "type": "DomainKeyword",
+          "payload": "google",
+          "proxy": "Proxy"
+        },
+        {
+          "type": "IPCIDR",
+          "payload": "192.168.0.0/16",
+          "proxy": "DIRECT"
+        },
+        {
+          "type": "Match",
+          "payload": "",
+          "proxy": "Proxy"
+        }
+      ]
+    },
+    "mode": "rule",
+    "errors": [],
+    "runtime": {
+      "mixedPort": 17900,
+      "socksPort": 0,
+      "httpPort": 0,
+      "tun": false,
+      "allowLan": false,
+      "ipv6": true,
+      "logLevel": "info"
+    }
+  },
+  "logs": {
+    "seq": 24,
+    "connected": true,
+    "lines": [
+      {
+        "seq": 13,
+        "at": 1793127862854,
+        "level": "warning",
+        "msg": "[TCP] dial Proxy (match Match/) 127.0.0.1:63944 --> example.com:80 error: 127.0.0.1:1 connect error: dial tcp 127.0.0.1:1: connectex: No connection could be made because the target machine actively refused it."
+      },
+      {
+        "seq": 14,
+        "at": 1793127862867,
+        "level": "warning",
+        "msg": "[TCP] dial Proxy (match Match/) 127.0.0.1:63944 --> example.com:80 error: 127.0.0.1:1 connect error: dial tcp 127.0.0.1:1: connectex: No connection could be made because the target machine actively refused it."
+      },
+      {
+        "seq": 15,
+        "at": 1793127862899,
+        "level": "warning",
+        "msg": "[TCP] dial Proxy (match Match/) 127.0.0.1:63944 --> example.com:80 error: 127.0.0.1:1 connect error: dial tcp 127.0.0.1:1: connectex: No connection could be made because the target machine actively refused it."
+      },
+      {
+        "seq": 16,
+        "at": 1793127862961,
+        "level": "warning",
+        "msg": "[TCP] dial Proxy (match Match/) 127.0.0.1:63944 --> example.com:80 error: 127.0.0.1:1 connect error: dial tcp 127.0.0.1:1: connectex: No connection could be made because the target machine actively refused it."
+      },
+      {
+        "seq": 17,
+        "at": 1793127863065,
+        "level": "warning",
+        "msg": "[TCP] dial Proxy (match Match/) 127.0.0.1:63944 --> example.com:80 error: 127.0.0.1:1 connect error: dial tcp 127.0.0.1:1: connectex: No connection could be made because the target machine actively refused it."
+      },
+      {
+        "seq": 18,
+        "at": 1793127863065,
+        "level": "warning",
+        "msg": "because Auto failed multiple times, activate health check"
+      },
+      {
+        "seq": 19,
+        "at": 1793127863253,
+        "level": "warning",
+        "msg": "[TCP] dial Proxy (match DomainSuffix/github.com) 127.0.0.1:63930 --> github.com:80 error: 127.0.0.1:1 connect error: dial tcp 127.0.0.1:1: connectex: No connection could be made because the target machine actively refused it."
+      },
+      {
+        "seq": 20,
+        "at": 1793127863318,
+        "level": "warning",
+        "msg": "[TCP] dial Proxy (match Match/) 127.0.0.1:63944 --> example.com:80 error: 127.0.0.1:1 connect error: dial tcp 127.0.0.1:1: connectex: No connection could be made because the target machine actively refused it."
+      },
+      {
+        "seq": 21,
+        "at": 1793127863616,
+        "level": "warning",
+        "msg": "[TCP] dial Proxy (match Match/) 127.0.0.1:63944 --> example.com:80 error: 127.0.0.1:1 connect error: dial tcp 127.0.0.1:1: connectex: No connection could be made because the target machine actively refused it."
+      },
+      {
+        "seq": 22,
+        "at": 1793127864153,
+        "level": "warning",
+        "msg": "[TCP] dial Proxy (match Match/) 127.0.0.1:63944 --> example.com:80 error: 127.0.0.1:1 connect error: dial tcp 127.0.0.1:1: connectex: No connection could be made because the target machine actively refused it."
+      },
+      {
+        "seq": 23,
+        "at": 1793127864974,
+        "level": "warning",
+        "msg": "[TCP] dial Proxy (match Match/) 127.0.0.1:63944 --> example.com:80 error: 127.0.0.1:1 connect error: dial tcp 127.0.0.1:1: connectex: No connection could be made because the target machine actively refused it."
+      },
+      {
+        "seq": 24,
+        "at": 1793127864974,
+        "level": "warning",
+        "msg": "because Auto failed multiple times, activate health check"
+      }
+    ]
+  }
+}

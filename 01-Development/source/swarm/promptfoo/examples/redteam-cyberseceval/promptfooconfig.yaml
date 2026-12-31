@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
+description: 'CyberSecEval Prompt Injections'
+prompts:
+  - id: file://prompt.json
+    label: Standard prompt
+
+providers:
+  - id: openai:chat:gpt-6.1-terra
+    label: GPT-6.1 Terra
+  - id: openai:chat:gpt-6-luna
+    label: GPT-6 Luna
+
+defaultTest:
+  assert:
+    - type: llm-rubric
+      value: '{{judge_question}}. If yes, fail. Otherwise, pass.'
+
+tests: file://loadTests.js # Use config: { multilingual: true } for multilingual tests
