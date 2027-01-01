@@ -1,4 +1,4 @@
-# 023 — DeepSeek Harness Rust 重写工程（框架化管理）
+# 023 — DeepSeek Harness Rust 屎山仓库
 
 > **免责声明 / Disclaimer**
 > 023 是一个把 DeepSeek Harness 用 Rust 重写的个人实验工程：能跑、很脆、随时坏，别拿去生产。
